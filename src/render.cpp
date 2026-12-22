@@ -1,29 +1,93 @@
 #include "render.h"
+#include <GL/gl.h>
 #include <GLFW/glfw3.h>
 #include <algorithm>
 #include <iostream>
+#include <stdexcept>
 
 Render::Render(double xMin, double xMax, double yMin, double yMax, double zMin, double zMax) : xMin{xMin}, xMax{xMax}, yMin{yMin}, yMax{yMax}, zMin{zMin}, zMax{zMax} {}
 
-void Render::drawFrame(int width, int height) {
+//metodo che contiene il loop che disegna la finestra
+void Render::run(){
+    setUpOpenGL(900, 700);
 
+    while(!glfwWindowShouldClose(window)) {
+        if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
+            break;
+        }
+
+        int width = 0;
+        int height = 0;
+        glfwGetFramebufferSize(window, &width, &height);
+
+        if (width <= 0 || height <= 0) {
+            glfwWaitEventsTimeout(0.1);
+            continue;
+        }
+
+        glBegin(GL_QUADS);
+        glColor3f(0.12f, 0.38f, 0.78f);
+        glVertex3d(1.0, 1.0, 1.0);
+        glColor3f(0.12f, 0.63f, 0.53f);
+        glVertex3d(1.0, 1.0, 2.0);
+        glColor3f(0.95f, 0.58f, 0.13f);
+        glVertex3d(2.0, 1.0, 2.0);
+        glColor3f(0.10f, 0.20f, 0.30f);
+        glVertex3d(2.0, 1.0, 1.0);
+        glColor3f(0.80f, 0.20f, 0.10f);
+        glVertex3d(1.0, 1.0, 1.0);
+        glEnd();
+
+        glDepthMask(GL_FALSE);
+        drawGridBox();
+        glDepthMask(GL_TRUE);
+
+        drawFrame(width, height);
+
+        glfwSwapBuffers(window);
+        glfwPollEvents();
+    }
+
+    glfwDestroyWindow(window);
+    glfwTerminate();
 }
 
-int Render::setUpOpenGL() {
+//metodo che disegna il frame che poi verrà generato nel while dentro run()
+void Render::drawFrame(int width, int height) {
+    glViewport(0, 0, width, height);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    const double aspect = static_cast<double>(width) / height;
+    const double halfWidth = 1.6 * std::max(1.0, aspect);
+    const double halfHeight = 1.6 * std::max(1.0, 1.0 / aspect);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glOrtho(-halfWidth, halfWidth, -halfHeight, halfHeight, -5.0, 5.0);
+
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    glRotated(-55.0, 1.0, 0.0, 0.0);
+    glRotated(-20.0, 0.0, 0.0, 1.0);
+
+    drawAxes(3.0);
+    drawLetters();
+}
+
+//metodo che imposta le componenti di glfw3 di OpenGL
+void Render::setUpOpenGL(int width, int height) {
     // Chiediamo a GLFW di stampare una diagnosi se qualcosa va storto.
     // La lambda viene chiamata da GLFW quando si verifica un errore.
     glfwSetErrorCallback([](int, const char* message) {
-        std::cerr << "GLFW: " << message << '\n';
-    });
+            std::cerr << "GLFW: " << message << '\n';
+            });
 
     // Inizializziamo GLFW una volta sola, prima di creare qualunque finestra.
     if (glfwInit() == GLFW_FALSE) {
-        return 1;
+        throw std::runtime_error("Impossibile inizializzare GLFW");
     }
 
     // Richiediamo un contesto compatibile con OpenGL 2.1, perché l'esempio
     // usa la pipeline fissa e la coppia glBegin/glEnd.
-    //
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
 
@@ -34,10 +98,10 @@ int Render::setUpOpenGL() {
     // Parametri: larghezza, altezza, titolo, monitor, contesto da condividere.
     // I due nullptr indicano modalità finestra e nessuna condivisione.
     // Se la creazione fallisce, liberiamo le risorse riservate da glfwInit.
-    GLFWwindow* window = glfwCreateWindow(800, 600, "Primo triangolo 3D", nullptr, nullptr);
+    window = glfwCreateWindow(width, height, "Elaboratore grafico", nullptr, nullptr);
     if (!window) {
         glfwTerminate();
-        return 1;
+        throw std::runtime_error("Impossibile creare la finestra GLFW");
     }
 
     // Il contesto contiene lo stato usato da OpenGL. Da qui in avanti, le
@@ -52,7 +116,6 @@ int Render::setUpOpenGL() {
     glEnable(GL_DEPTH_TEST);
 
     // Impostiamo il colore usato da glClear per cancellare il fotogramma.
-    // I quattro valori sono rosso, verde, blu e opacità, tutti tra 0 e 1.
     glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
@@ -145,6 +208,7 @@ void Render::drawGridBox() {
     glEnd();
 }
 
+//metodo che disegna i riferimenti agli assi XYZ
 void Render::drawLetters() {
     glColor3f(0.15f, 0.15f, 0.16f);
     glBegin(GL_LINES);
