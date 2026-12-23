@@ -15,15 +15,35 @@ class Render {
         double zMin;
         double zMax;
         double XYstep = 1.0;
-        bool isAbove = false;
+        double angleX = -55.0;
+        double angleZ= -20.0;
+        double rotationSpeed = 60.0;
+        double zoom = 4.5;
+        double zoomSpeed = 0.1;
+        double panX = 0.0;
+        double panY = 0.0;
+        double panSpeed = 5.0;
+        bool isAbove = true;
         GLFWwindow* window = nullptr;
 
-
-        void drawAxes(double length = 3.0);
+        //disegna gli assi e le sue componenti
+        void drawAxes();
+        //disegna il frame che viene aggiornato di volta in volta
         void drawFrame(int width, int height);
+        //imposta la finestra con OpenGL
         void setUpOpenGL(int width, int height);
+        //disegno la griglia alla base
         void drawGridBox();
+        //disegna le lettere del sistema di riferimento XYZ
         void drawLetters();
+        //controlla e aggiorna i valori di angolo, zoom e spostamento
+        //quando vengono premuti dei tasti particolari:
+        //WASD: per ruotare attorno agli assi X e Z
+        //Le frecce: per spostarsi lungo l'asse X e Y
+        //I: per fare Zoom In
+        //O: per fare Zooom Out
+        //R: per ripristinare alla visuale predefinita
+        void processInput(double deltaTime);
 };
 
 #endif
