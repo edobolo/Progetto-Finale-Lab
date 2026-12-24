@@ -54,6 +54,44 @@ namespace
             }
     }
     
+    
+    //resituisce false se la stringa non si può convertire in int (in tal caso aggiorna la stringa errore)
+    bool parseInt(const std::string& expr, int& out, std::string& errore, int i)
+    {
+        if (stringaVuota(expr)) 
+        {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è una stringa vuota!";
+            return false;
+        }
+		
+	//trova l'ultimo carattere che non è uno spazio
+	std::size_t fine = expr.find_last_not_of(" \t\n\r\f\v");
+	std::string pulito = expr.substr(0, fine + 1);
+        
+        try {
+            //il metodo stod converte una stringa in un double
+            //pos è l'indice che indica l'avanzamento di ogni carattere della stringa da convertire
+            //se stod incontra nel suo percorso un carattere non numerico (ad eccezione del punto separatore) si ferma
+            //e restituisce l'indice pos a cui si è fermato.
+            std::size_t pos = 0;
+            int val = std::stoi(pulito, &pos);
+            if(pos != pulito.size())
+            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è una stringa alfanumerica e non numerica!";
+                return false;
+            }
+            
+            out = val;
+            return true;
+        }
+        catch (const std::invalid_argument&)
+            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " non è un numero!";
+                return false;
+            }
+        catch (const std::out_of_range&)
+            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è un numero troppo grande o troppo piccolo!";
+                return false;
+            }
+    }
+    
 
 }
 
@@ -86,6 +124,38 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controllo x del punto iniziale
         if (!parseDouble(argv[2], cfg.puntoIniziale.x, errore, 2))
             return false;
+            
+        //controllo y del punto iniziale
+        if (!parseDouble(argv[3], cfg.puntoIniziale.y, errore, 3))
+            return false;
+       
+       //controllo passo
+       if (!parseDouble(argv[4], cfg.passo, errore, 4))
+            return false;
+            
+       //controllo soglia sulla norma del gradiente
+       if (!parseDouble(argv[5], cfg.soglia, errore, 5))
+            return false;     
+        
+       //controllo il numero massimo di aggiornamenti
+       if (!parseInt(argv[6], cfg.maxAggiornamenti, errore, 6))
+            return false;   
+            
+       //controlla xMin del dominio
+       if (!parseDouble(argv[7], cfg.dominio.xMin, errore, 7))
+            return false;
+            
+       //controlla xMax del dominio
+       if (!parseDouble(argv[8], cfg.dominio.xMax, errore, 8))
+            return false;  
+            
+       //controlla yMin del dominio
+       if (!parseDouble(argv[9], cfg.dominio.yMin, errore, 9))
+            return false;
+            
+       //controlla yMax del dominio
+       if (!parseDouble(argv[10], cfg.dominio.yMax, errore, 10))
+            return false;   
     }
     
     
