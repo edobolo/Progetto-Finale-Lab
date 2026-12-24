@@ -182,7 +182,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 		{	errore = "Errore: 'xMax del dominio' mancante sullo Standard Input!";
 			return false;
 		}
-        if (!parseDouble(riga cfg.dominio.xMax, errore, "xMax del dominio"))
+        if (!parseDouble(riga, cfg.dominio.xMax, errore, "xMax del dominio"))
             return false;  
 		if(cfg.dominio.xMin >= cfg.dominio.xMax)
 		{	errore = "Errore: l'estremo sinistro delle coordinate x del dominio deve essere minore del destro!";
