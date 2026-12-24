@@ -111,24 +111,33 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         std::string riga;
 		
 		//controllo la funzione
-		if(!std::getLine(std::cin, riga) || stringaVuota(riga))
+		if(!std::getline(std::cin, riga) || stringaVuota(riga))
 		{	errore = "Errore: espressione mancante o vuota sullo Standard Input!";
 			return false;
 		}
 		cfg.espressione = riga;
 		
 		//controllo x del punto iniziale
-		if(!std::getLine(std::cin, riga))
-		{	errore = "Errore: espressione mancante sullo Standard Input!";
+		if(!std::getline(std::cin, riga))
+		{	errore = "Errore: 'x0' mancante sullo Standard Input!";
 			return false;
+		}
         if (!parseDouble(riga, cfg.puntoIniziale.x, errore, "x0"))
             return false;
             
         //controllo y del punto iniziale
+		if(!std::getline(std::cin, riga))
+		{	errore = "Errore: 'y0' mancante sullo Standard Input!";
+			return false;
+		}
         if (!parseDouble(riga, cfg.puntoIniziale.y, errore, "y0"))
             return false;
        
         //controllo passo
+		if(!std::getline(std::cin, riga))
+		{	errore = "Errore: 'passo' mancante sullo Standard Input!";
+			return false;
+		}
         if (!parseDouble(riga, cfg.passo, errore, "passo"))
             return false;
 		if(cfg.passo <= 0) //non è accettato un passo negativo
@@ -137,6 +146,10 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         }   
 		
         //controllo soglia sulla norma del gradiente
+		if(!std::getline(std::cin, riga))
+		{	errore = "Errore: 'soglia' mancante sullo Standard Input!";
+			return false;
+		}
         if (!parseDouble(riga, cfg.soglia, errore, "soglia")) 
             return false;    
 		if(cfg.soglia <= 0) //non è accettata una soglia negativa
@@ -144,7 +157,11 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 			return false;
         } 
         
-       //controllo il numero massimo di aggiornamenti
+        //controllo il numero massimo di aggiornamenti
+	    if(!std::getline(std::cin, riga))
+		{	errore = "Errore: 'maxAggiornamenti' mancante sullo Standard Input!";
+			return false;
+		}
         if (!parseInt(riga, cfg.maxAggiornamenti, errore, "maxAggiornamenti"))
 			return false;
 		if(cfg.maxAggiornamenti <= 0)
@@ -153,10 +170,18 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         } 
             
 		//controlla xMin del dominio
+		if(!std::getline(std::cin, riga))
+		{	errore = "Errore: 'xMin del dominio' mancante sullo Standard Input!";
+			return false;
+		}
         if (!parseDouble(riga, cfg.dominio.xMin, errore, "xMin del dominio"))
             return false;
             
         //controlla xMax del dominio
+		if(!std::getline(std::cin, riga))
+		{	errore = "Errore: 'xMax del dominio' mancante sullo Standard Input!";
+			return false;
+		}
         if (!parseDouble(riga cfg.dominio.xMax, errore, "xMax del dominio"))
             return false;  
 		if(cfg.dominio.xMin >= cfg.dominio.xMax)
@@ -165,10 +190,18 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 		}
             
         //controlla yMin del dominio
+		if(!std::getline(std::cin, riga))
+		{	errore = "Errore: 'yMin del dominio' mancante sullo Standard Input!";
+			return false;
+		}
         if (!parseDouble(riga, cfg.dominio.yMin, errore, "yMin del dominio"))
             return false;
             
         //controlla yMax del dominio
+		if(!std::getline(std::cin, riga))
+		{	errore = "Errore: 'yMax del dominio' mancante sullo Standard Input!";
+			return false;
+		}
         if (!parseDouble(riga, cfg.dominio.yMax, errore, "yMax del dominio"))
             return false; 
 		if(cfg.dominio.yMin >= cfg.dominio.yMax)
