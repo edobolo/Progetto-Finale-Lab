@@ -1,6 +1,7 @@
 //Autore: Marco Pastore
 
 #include "input_cli.h"
+#include <string>
 #include <stdexcept>  
 #include <cmath>
 
@@ -8,15 +9,14 @@ namespace
 {
     bool stringaVuota(const std::string expr)
     {
-        if (!expr) return true;
-        return std::string(expr).find_first_not_of(" \t\n\r\f\v") == std::string::npos;
+        return expr.find_first_not_of(" \t\n\r\f\v") == std::string::npos;
     }
     
     //resituisce false se la stringa non si può convertire in double"
     bool parseDouble(const std::string expr, double& out, std::string& errore, int i)
     {
         if (stringaVuota(expr)) 
-        {   errore = "l'elemento alla posizione numero " + i + " è una stringa vuota!";
+        {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è una stringa vuota!";
             return false;
         }
         
@@ -25,14 +25,14 @@ namespace
             //pos è l'indice che indica l'avanzamento di ogni carattere della stringa da convertire
             //se stod incontra nel suo percorso un carattere non numerico (ad eccezione del punto separatore) si ferma
             //e restituisce l'indice pos a cui si è fermato.
-            int pos = 0;
+            std::size_t pos = 0;
             double val = std::stod(expr, &pos);
             if(pos != expr.size())
-            {   errore = "l'elemento alla posizione numero " + i + " è una stringa alfanumerica e non numerica!";
+            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è una stringa alfanumerica e non numerica!";
                 return false;
             }
             if(!std::isfinite(val))
-            {   errore = "l'elemento alla posizione numero " + i + " non è un numero finito!";
+            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " non è un numero finito!";
                 return false;
             }
             
@@ -40,11 +40,11 @@ namespace
             return true;
         }
         catch (const std::invalid_argument&)
-            {   errore = "l'elemento alla posizione numero " + i + " non è un numero!";
+            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " non è un numero!";
                 return false;
             }
         catch (const std::out_of_range&)
-            {   errore = "l'elemento alla posizione numero " + i + " è un numero troppo grande o troppo piccolo!";
+            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è un numero troppo grande o troppo piccolo!";
                 return false;
             }
     }
@@ -79,7 +79,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         cfg.espressione = argv[1];
         
         //controllo x del punto iniziale
-        if (!parseDouble(argv[2], errore, 2)
+        if (!parseDouble(argv[2], cfg.puntoIniziale.x, errore, 2))
             return false;
     }
     
