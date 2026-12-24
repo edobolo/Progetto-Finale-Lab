@@ -17,7 +17,7 @@ namespace
     bool parseDouble(const std::string& expr, double& out, std::string& errore, int i)
     {
         if (stringaVuota(expr)) 
-        {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è una stringa vuota!";
+        {   errore = "Errore: l'elemento alla posizione numero " + std::to_string(i) + " è una stringa vuota!";
             return false;
         }
 		
@@ -33,11 +33,11 @@ namespace
             std::size_t pos = 0;
             double val = std::stod(pulito, &pos);
             if(pos != pulito.size())
-            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è una stringa alfanumerica e non numerica!";
+            {   errore = "Errore: l'elemento alla posizione numero " + std::to_string(i) + " è una stringa alfanumerica e non numerica!";
                 return false;
             }
             if(!std::isfinite(val))
-            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " non è un numero finito!";
+            {   errore = "Errore: l'elemento alla posizione numero " + std::to_string(i) + " non è un numero finito!";
                 return false;
             }
             
@@ -45,11 +45,11 @@ namespace
             return true;
         }
         catch (const std::invalid_argument&)
-            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " non è un numero!";
+            {   errore = "Errore: l'elemento alla posizione numero " + std::to_string(i) + " non è un numero!";
                 return false;
             }
         catch (const std::out_of_range&)
-            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è un numero troppo grande o troppo piccolo!";
+            {   errore = "Errore: l'elemento alla posizione numero " + std::to_string(i) + " è un numero troppo grande o troppo piccolo!";
                 return false;
             }
     }
@@ -59,7 +59,7 @@ namespace
     bool parseInt(const std::string& expr, int& out, std::string& errore, int i)
     {
         if (stringaVuota(expr)) 
-        {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è una stringa vuota!";
+        {   errore = "Errore: l'elemento alla posizione numero " + std::to_string(i) + " è una stringa vuota!";
             return false;
         }
 		
@@ -75,7 +75,7 @@ namespace
             std::size_t pos = 0;
             int val = std::stoi(pulito, &pos);
             if(pos != pulito.size())
-            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " non è un numero intero!";
+            {   errore = "Errore: l'elemento alla posizione numero " + std::to_string(i) + " non è un numero intero!";
                 return false;
             }
             
@@ -83,11 +83,11 @@ namespace
             return true;
         }
         catch (const std::invalid_argument&)
-            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " non è un numero!";
+            {   errore = "Errore: l'elemento alla posizione numero " + std::to_string(i) + " non è un numero!";
                 return false;
             }
         catch (const std::out_of_range&)
-            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è un numero troppo grande o troppo piccolo!";
+            {   errore = "Errore: l'elemento alla posizione numero " + std::to_string(i) + " è un numero troppo grande o troppo piccolo!";
                 return false;
             }
     }
@@ -102,7 +102,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         se argc==1 significa che prende da stdin; sennò se prende da riga di comando
         devono per forza esserci 11 parametri.*/
     if (argc != 1 && argc != 11)
-    {   errore = "Numero elementi nella riga di comando errato!";
+    {   errore = "Errore: numero elementi nella riga di comando errato!";
         return false;
     }
     
@@ -116,7 +116,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
     {
         //controllo la funzione
         if (stringaVuota(argv[1]))
-        {   errore = "la funzione inserita è una stringa vuota!";
+        {   errore = "Errore: la funzione inserita è una stringa vuota!";
             return false;
         }
         cfg.espressione = argv[1];
@@ -129,33 +129,53 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         if (!parseDouble(argv[3], cfg.puntoIniziale.y, errore, 3))
             return false;
        
-       //controllo passo
-       if (!parseDouble(argv[4], cfg.passo, errore, 4))
+        //controllo passo
+        if (!parseDouble(argv[4], cfg.passo, errore, 4))
             return false;
-            
-       //controllo soglia sulla norma del gradiente
-       if (!parseDouble(argv[5], cfg.soglia, errore, 5))
-            return false;     
+		if(cfg.passo <= 0) //non è accettato un passo negativo
+		{	errore = "Errore: è stato inserito un passo negativo!";	
+			return false;
+        }   
+		
+        //controllo soglia sulla norma del gradiente
+        if (!parseDouble(argv[5], cfg.soglia, errore, 5)) 
+            return false;    
+		if(cfg.soglia <= 0) //non è accettata una soglia negativa
+		{	errore = "Errore: è stato inserito una soglia sulla norma del gradiente negativa!";	
+			return false;
+        } 
         
        //controllo il numero massimo di aggiornamenti
-       if (!parseInt(argv[6], cfg.maxAggiornamenti, errore, 6))
-            return false;   
+        if (!parseInt(argv[6], cfg.maxAggiornamenti, errore, 6))
+			return false;
+		if(cfg.maxAggiornamenti <= 0)
+		{	errore = "Errore: è stato il numero massimo di aggiornamenti negativo!";
+			return false;
+        } 
             
-       //controlla xMin del dominio
-       if (!parseDouble(argv[7], cfg.dominio.xMin, errore, 7))
+		//controlla xMin del dominio
+        if (!parseDouble(argv[7], cfg.dominio.xMin, errore, 7))
             return false;
             
-       //controlla xMax del dominio
-       if (!parseDouble(argv[8], cfg.dominio.xMax, errore, 8))
+        //controlla xMax del dominio
+        if (!parseDouble(argv[8], cfg.dominio.xMax, errore, 8))
             return false;  
+		if(cfg.dominio.xMin > cfg.dominio.xMax)
+		{	errore = "Errore: l'estremo sinistro delle coordinate x del dominio è maggiore del destro!";
+			return false;
+		}
             
-       //controlla yMin del dominio
-       if (!parseDouble(argv[9], cfg.dominio.yMin, errore, 9))
+        //controlla yMin del dominio
+        if (!parseDouble(argv[9], cfg.dominio.yMin, errore, 9))
             return false;
             
-       //controlla yMax del dominio
-       if (!parseDouble(argv[10], cfg.dominio.yMax, errore, 10))
-            return false;   
+        //controlla yMax del dominio
+        if (!parseDouble(argv[10], cfg.dominio.yMax, errore, 10))
+            return false; 
+		if(cfg.dominio.yMin > cfg.dominio.yMax)
+		{	errore = "Errore: l'estremo sinistro delle coordinate y del dominio è maggiore del destro!";
+			return false;
+		}
     }
     
     
