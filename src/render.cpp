@@ -1,16 +1,16 @@
 #include "render.h"
 #include "mesh.h"
+#include "tipi.h"
 #include <GL/gl.h>
 #include <GLFW/glfw3.h>
 #include <algorithm>
 #include <cstddef>
 #include <iostream>
-#include <iterator>
 #include <stdexcept>
 
 //costruttore che inizializza le variabili del dominio:while
-Render::Render(const Mesh& mesh, double xMin, double xMax, double yMin, double yMax)
-    : mesh{mesh}, xMin{xMin}, xMax{xMax}, yMin{yMin}, yMax{yMax},
+Render::Render(const Mesh& mesh, Domain d)
+    : mesh{mesh}, xMin{d.xMin}, xMax{d.xMax}, yMin{d.yMin}, yMax{d.yMax},
     zMin{mesh.getRealzMin()}, zMax{mesh.getRealzMax()},
     isAbove{mesh.getRealzMin() >= 0.0} {}
 

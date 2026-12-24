@@ -8,24 +8,12 @@
 //i tempi di compilazione. Basta includerlo nel file
 //in cui avviene il parsing e il calcolo del gradiente
 #include <functional>
+#include "tipi.h"
 
-struct Vertex {
-    double x;
-    double y;
-    double z;
-    bool valid;
-};
-
-struct Triangle {
-    Vertex a;
-    Vertex b;
-    Vertex c;
-};
 
 class Mesh {
     public:
-        Mesh(double xMin, double xMax, double yMin, double yMax,
-                int Nx, int Ny, const std::function<double(double, double)>& func);
+        Mesh(Domain d, int Nx, int Ny, const std::function<double(double, double)>& func);
         double getRealzMin() const;
         double getRealzMax() const;
         const std::vector<Triangle>& getTriangles() const;

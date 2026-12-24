@@ -4,23 +4,22 @@
 #include <functional>
 #include <stdexcept>
 
-Mesh::Mesh(double xMin, double xMax, double yMin, double yMax,
-        int Nx, int Ny, const std::function<double(double, double)>& func) {
+Mesh::Mesh(Domain d, int Nx, int Ny, const std::function<double(double, double)>& func) {
 
     if(Ny < 2 || Nx < 2) {
         throw std::runtime_error("I parametri Nx e Ny devono valere almeno 2");
     }
 
     //calcolo dx e dy
-    double dx = (xMax - xMin) / (Nx - 1);
-    double dy = (yMax - yMin) / (Ny - 1);
+    double dx = (d.xMax - d.xMin) / (Nx - 1);
+    double dy = (d.yMax - d.yMin) / (Ny - 1);
 
     for(int i = 0; i < Ny; i++) {
         //calcolo coordinata x
-        double x = xMin + i * dx;
+        double x = d.xMin + i * dx;
         for(int j = 0; i < Nx; j++) {
             //calcolo coordinata y
-            double y = yMin + j * dy;
+            double y = d.yMin + j * dy;
             double z = func(x, y);
             //controllo se la z è valida (diversa da infinito)
             bool valid = std::isfinite(z);

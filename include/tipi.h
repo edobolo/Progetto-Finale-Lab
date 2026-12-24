@@ -3,20 +3,21 @@
 
 #include <string>
 
-struct Punto
+struct Point
 { 
     double x;
     double y;
 };
 
-struct Punto3D
+struct Vertex
 {
     double x;
     double y;
     double z;
+    bool valid;
 };
 
-struct Dominio
+struct Domain
 {
     double xMin;
     double xMax;
@@ -27,18 +28,18 @@ struct Dominio
 struct Config
 {
     std::string espressione;
-    Punto puntoIniziale;
+    Point puntoIniziale;
     double passo;
     double soglia;
     int maxAggiornamenti;
-    Dominio dominio;
+    Domain dominio;
 };
 
-struct Triangolo
+struct Triangle
 {
-    Punto3D a;
-    Punto3D b;
-    Punto3D c;
+    Vertex a;
+    Vertex b;
+    Vertex c;
 };
 
 #endif

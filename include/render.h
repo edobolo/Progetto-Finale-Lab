@@ -6,7 +6,7 @@
 
 class Render {
     public:
-        Render(const Mesh& mesh, double xMin, double xMax, double yMin, double yMax);
+        Render(const Mesh& mesh, Domain d);
         void run();
 
     private:
