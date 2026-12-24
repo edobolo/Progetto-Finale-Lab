@@ -14,6 +14,15 @@ namespace
         return expr.find_first_not_of(" \t\n\r\f\v") == std::string::npos;
     }
     
+	//legge una riga e restiutisce false se l'input finisce prima (errore)
+	bool leggiRiga(std::string& riga, const std::string& nome, std::string& errore)
+	{
+		if(!std::getline(std::cin, riga))
+		{	errore = "Errore: '" + nome + "' mancante sullo Standard Input!";
+			return false;
+		}
+		return true;
+	}
     //restituisce false se la stringa non si può convertire in double (in tal caso aggiorna la stringa errore)
     bool parseDouble(const std::string& expr, double& out, std::string& errore, const std::string& nome)
     {
@@ -111,34 +120,24 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         std::string riga;
 		
 		//controllo la funzione
-		if(!std::getline(std::cin, riga) || stringaVuota(riga))
+		if(!leggiRiga(riga, "espressione", errore))
+			return false;
+		if(stringaVuota(riga))
 		{	errore = "Errore: espressione mancante o vuota sullo Standard Input!";
 			return false;
 		}
 		cfg.espressione = riga;
 		
 		//controllo x del punto iniziale
-		if(!std::getline(std::cin, riga))
-		{	errore = "Errore: 'x0' mancante sullo Standard Input!";
-			return false;
-		}
-        if (!parseDouble(riga, cfg.puntoIniziale.x, errore, "x0"))
+		if(!leggiRiga(riga, "x0", errore) || !parseDouble(riga, cfg.puntoIniziale.x, errore, "x0"))
             return false;
             
         //controllo y del punto iniziale
-		if(!std::getline(std::cin, riga))
-		{	errore = "Errore: 'y0' mancante sullo Standard Input!";
-			return false;
-		}
-        if (!parseDouble(riga, cfg.puntoIniziale.y, errore, "y0"))
+        if (!leggiRiga(riga, "y0", errore) || !parseDouble(riga, cfg.puntoIniziale.y, errore, "y0"))
             return false;
        
         //controllo passo
-		if(!std::getline(std::cin, riga))
-		{	errore = "Errore: 'passo' mancante sullo Standard Input!";
-			return false;
-		}
-        if (!parseDouble(riga, cfg.passo, errore, "passo"))
+		if (!leggiRiga(riga, "passo", errore) || !parseDouble(riga, cfg.passo, errore, "passo"))
             return false;
 		if(cfg.passo <= 0) //non è accettato un passo negativo
 		{	errore = "Errore: è stato inserito un passo negativo o nullo!";	
@@ -146,11 +145,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         }   
 		
         //controllo soglia sulla norma del gradiente
-		if(!std::getline(std::cin, riga))
-		{	errore = "Errore: 'soglia' mancante sullo Standard Input!";
-			return false;
-		}
-        if (!parseDouble(riga, cfg.soglia, errore, "soglia")) 
+		if (!leggiRiga(riga, "soglia", errore) || !parseDouble(riga, cfg.soglia, errore, "soglia")) 
             return false;    
 		if(cfg.soglia <= 0) //non è accettata una soglia negativa
 		{	errore = "Errore: è stata inserita una soglia sulla norma del gradiente negativa o nulla!";	
@@ -158,11 +153,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         } 
         
         //controllo il numero massimo di aggiornamenti
-	    if(!std::getline(std::cin, riga))
-		{	errore = "Errore: 'maxAggiornamenti' mancante sullo Standard Input!";
-			return false;
-		}
-        if (!parseInt(riga, cfg.maxAggiornamenti, errore, "maxAggiornamenti"))
+	    if (!leggiRiga(riga, "maxAggiornamenti", errore) || !parseInt(riga, cfg.maxAggiornamenti, errore, "maxAggiornamenti"))
 			return false;
 		if(cfg.maxAggiornamenti <= 0)
 		{	errore = "Errore: il numero massimo di aggiornamenti è negativo o nullo!";
@@ -170,19 +161,11 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         } 
             
 		//controlla xMin del dominio
-		if(!std::getline(std::cin, riga))
-		{	errore = "Errore: 'xMin del dominio' mancante sullo Standard Input!";
-			return false;
-		}
-        if (!parseDouble(riga, cfg.dominio.xMin, errore, "xMin del dominio"))
+		if (!leggiRiga(riga, "xMin del dominio", errore) || !parseDouble(riga, cfg.dominio.xMin, errore, "xMin del dominio"))
             return false;
             
         //controlla xMax del dominio
-		if(!std::getline(std::cin, riga))
-		{	errore = "Errore: 'xMax del dominio' mancante sullo Standard Input!";
-			return false;
-		}
-        if (!parseDouble(riga, cfg.dominio.xMax, errore, "xMax del dominio"))
+		if (!leggiRiga(riga, "xMax del dominio", errore) || !parseDouble(riga, cfg.dominio.xMax, errore, "xMax del dominio"))
             return false;  
 		if(cfg.dominio.xMin >= cfg.dominio.xMax)
 		{	errore = "Errore: l'estremo sinistro delle coordinate x del dominio deve essere minore del destro!";
@@ -190,19 +173,11 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 		}
             
         //controlla yMin del dominio
-		if(!std::getline(std::cin, riga))
-		{	errore = "Errore: 'yMin del dominio' mancante sullo Standard Input!";
-			return false;
-		}
-        if (!parseDouble(riga, cfg.dominio.yMin, errore, "yMin del dominio"))
+		if (!leggiRiga(riga, "yMax del dominio", errore) || !parseDouble(riga, cfg.dominio.yMin, errore, "yMin del dominio"))
             return false;
             
         //controlla yMax del dominio
-		if(!std::getline(std::cin, riga))
-		{	errore = "Errore: 'yMax del dominio' mancante sullo Standard Input!";
-			return false;
-		}
-        if (!parseDouble(riga, cfg.dominio.yMax, errore, "yMax del dominio"))
+		if (!leggiRiga(riga, "yMax del dominio", errore) || !parseDouble(riga, cfg.dominio.yMax, errore, "yMax del dominio"))
             return false; 
 		if(cfg.dominio.yMin >= cfg.dominio.yMax)
 		{	errore = "Errore: l'estremo sinistro delle coordinate y del dominio deve essere minore del destro!";
@@ -283,7 +258,10 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 //stampa il formato atteso degli input (in caso leggiInput dia false)
 void stampaUso(const char* nomeProgramma)
 {
-
+    std::cerr << "Uso:\n"
+              << "  " << nomeProgramma << " <expr> <x0> <y0> <passo> <soglia> <maxAggiornamenti> <xMin> <xMax> <yMin> <yMax>\n"
+              << "  oppure\n"
+              << "  " << nomeProgramma << "  (legge i 10 parametri uno per riga da stdin)\n";
 }
 
 
