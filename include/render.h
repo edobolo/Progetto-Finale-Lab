@@ -2,12 +2,15 @@
 #define RENDER_H
 
 #include <GLFW/glfw3.h>
+#include "mesh.h"
+
 class Render {
     public:
-        Render(double xMin, double xMax, double yMin, double yMax, double zMin, double zMax);
+        Render(const Mesh& mesh, double xMin, double xMax, double yMin, double yMax);
         void run();
 
     private:
+        const Mesh& mesh;
         double xMin;
         double xMax;
         double yMin;
@@ -36,6 +39,8 @@ class Render {
         void drawGridBox();
         //disegna le lettere del sistema di riferimento XYZ
         void drawLetters();
+        //disegna il grafico della funzione
+        void drawSurface();
         //controlla e aggiorna i valori di angolo, zoom e spostamento
         //quando vengono premuti dei tasti particolari:
         //WASD: per ruotare attorno agli assi X e Z

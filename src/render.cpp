@@ -1,51 +1,56 @@
 #include "render.h"
+#include "mesh.h"
 #include <GL/gl.h>
 #include <GLFW/glfw3.h>
 #include <algorithm>
+#include <cstddef>
 #include <iostream>
+#include <iterator>
 #include <stdexcept>
 
 //costruttore che inizializza le variabili del dominio:while
-Render::Render(double xMin, double xMax, double yMin, double yMax, double zMin,
-               double zMax)
-    : xMin{xMin}, xMax{xMax}, yMin{yMin}, yMax{yMax}, zMin{zMin}, zMax{zMax} {}
+Render::Render(const Mesh& mesh, double xMin, double xMax, double yMin, double yMax)
+    : mesh{mesh}, xMin{xMin}, xMax{xMax}, yMin{yMin}, yMax{yMax},
+    zMin{mesh.getRealzMin()}, zMax{mesh.getRealzMax()},
+    isAbove{mesh.getRealzMin() >= 0.0} {}
 
-// metodo che contiene il loop che disegna la finestra
-void Render::run() {
-    setUpOpenGL(900, 700);
-    double lastTime = glfwGetTime();
+    // metodo che contiene il loop che disegna la finestra
+    void Render::run() {
+        setUpOpenGL(900, 700);
+        double lastTime = glfwGetTime();
 
-    while (!glfwWindowShouldClose(window)) {
-        const double currentTime = glfwGetTime();
-        const double deltaTime = currentTime - lastTime;
-        lastTime = currentTime;
+        while (!glfwWindowShouldClose(window)) {
+            const double currentTime = glfwGetTime();
+            const double deltaTime = currentTime - lastTime;
+            lastTime = currentTime;
 
-        if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-            break;
+            if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
+                break;
+            }
+
+            int width = 0;
+            int height = 0;
+            glfwGetFramebufferSize(window, &width, &height);
+
+            if (width <= 0 || height <= 0) {
+                glfwWaitEventsTimeout(0.1);
+                continue;
+            }
+
+            processInput(deltaTime);
+            drawFrame(width, height);
+
+            glfwSwapBuffers(window);
+            glfwPollEvents();
         }
 
-        int width = 0;
-        int height = 0;
-        glfwGetFramebufferSize(window, &width, &height);
-
-        if (width <= 0 || height <= 0) {
-            glfwWaitEventsTimeout(0.1);
-            continue;
-        }
-
-        processInput(deltaTime);
-        drawFrame(width, height);
-
-        glfwSwapBuffers(window);
-        glfwPollEvents();
+        glfwDestroyWindow(window);
+        glfwTerminate();
     }
-
-    glfwDestroyWindow(window);
-    glfwTerminate();
-}
 
 // metodo che disegna il frame che poi verrà generato nel while dentro run()
 void Render::drawFrame(int width, int height) {
+
     glViewport(0, 0, width, height);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -66,7 +71,8 @@ void Render::drawFrame(int width, int height) {
     drawGridBox();
     glDepthMask(GL_TRUE);
 
-    //qui ci va il codice per disegnare funzione
+    //disegno il grafico della funzione f(x,y)
+    drawSurface();
 
     //richiamo le funzioni che disegnano le varie componenti
     drawAxes();
@@ -78,8 +84,8 @@ void Render::setUpOpenGL(int width, int height) {
     // Chiediamo a GLFW di stampare una diagnosi se qualcosa va storto.
     // La lambda viene chiamata da GLFW quando si verifica un errore.
     glfwSetErrorCallback([](int, const char *message) {
-        std::cerr << "GLFW: " << message << '\n';
-    });
+            std::cerr << "GLFW: " << message << '\n';
+            });
 
     // Inizializziamo GLFW una volta sola, prima di creare qualunque finestra.
     if (glfwInit() == GLFW_FALSE) {
@@ -100,7 +106,7 @@ void Render::setUpOpenGL(int width, int height) {
     // I due nullptr indicano modalità finestra e nessuna condivisione.
     // Se la creazione fallisce, liberiamo le risorse riservate da glfwInit.
     window = glfwCreateWindow(width, height, "Elaboratore grafico", nullptr,
-                              nullptr);
+            nullptr);
     if (!window) {
         glfwTerminate();
         throw std::runtime_error("Impossibile creare la finestra GLFW");
@@ -162,7 +168,7 @@ void Render::drawAxes() {
     //asse Z
     if (!isAbove) {
         glVertex3d(0.0, 0.0, zMin);
-        glVertex3d(0.0, :width0.0, zMax);
+        glVertex3d(0.0, 0.0, zMax);
     } else {
         glVertex3d(0.0, 0.0, 0.0);
         glVertex3d(0.0, 0.0, zMax);
@@ -261,6 +267,46 @@ void Render::drawLetters() {
     glVertex3d(0.2, 0.0, zMax + 0.2);
 
     glEnd();
+}
+
+void Render::drawSurface() {
+    const std::vector<Triangle>& t = mesh.getTriangles();
+    if(t.empty()) return;
+
+    const double range = zMax - zMin;
+    const bool isConstant = range <= 1e-12;
+
+    glBegin(GL_TRIANGLES);
+    for(std::size_t i = 0; i < t.size(); i++) {
+        double z1 = t[i].a.z;
+        double z2 = t[i].b.z;
+        double z3 = t[i].c.z;
+
+        //prima di fare la normalizzazione controllo se la funzione
+        //è costante, altrimenti zMax - zMin darebbe 0.0
+        if(isConstant) {
+            glColor3f(0.5f, 0.5f, 0.5f);
+            glVertex3d(t[i].a.x, t[i].a.y, z1);
+            glVertex3d(t[i].b.x, t[i].b.y, z2);
+            glVertex3d(t[i].c.x, t[i].c.y, z3);
+
+        } else {
+            //converto in float e tengo il valore nell'intervallo [0,1]
+            float color1 = static_cast<float>(std::max(0.0, std::min(1.0, (z1 - zMin) / range)));
+            float color2 = static_cast<float>(std::max(0.0, std::min(1.0, (z2 - zMin) / range))); 
+            float color3 = static_cast<float>(std::max(0.0, std::min(1.0, (z3 - zMin) / range)));
+
+            glColor3f(1.0f - color1, 0.0f, color1);
+            glVertex3d(t[i].a.x, t[i].a.y, z1);
+            glColor3f(1.0f - color2, 0.0f, color2);
+            glVertex3d(t[i].b.x, t[i].b.y, z2);
+            glColor3f(1.0f - color3, 0.0f, color3);
+            glVertex3d(t[i].c.x, t[i].c.y, z3);
+        }
+    }
+    glEnd();
+
+
 }
 
 void Render::processInput(double deltaTime) {
