@@ -68,14 +68,14 @@ namespace
 	std::string pulito = expr.substr(0, fine + 1);
         
         try {
-            //il metodo stod converte una stringa in un double
+            //il metodo stoi converte una stringa in un int
             //pos è l'indice che indica l'avanzamento di ogni carattere della stringa da convertire
-            //se stod incontra nel suo percorso un carattere non numerico (ad eccezione del punto separatore) si ferma
+            //se stoi incontra nel suo percorso un carattere non numerico (compreso il punto separatore) si ferma
             //e restituisce l'indice pos a cui si è fermato.
             std::size_t pos = 0;
             int val = std::stoi(pulito, &pos);
             if(pos != pulito.size())
-            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è una stringa alfanumerica e non numerica!";
+            {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " non è un numero intero!";
                 return false;
             }
             
