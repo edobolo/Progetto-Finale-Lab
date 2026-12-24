@@ -18,7 +18,7 @@ namespace
 	//legge una riga e restituisce false se l'input finisce prima (errore)
 	bool leggiRiga(std::string& riga, const std::string& nome, std::string& errore)
 	{
-		if(!std::getline(std::cin, riga))
+		if (!std::getline(std::cin, riga))
 		{	errore = "Errore: '" + nome + "' mancante sullo Standard Input!";
 			return false;
 		}
@@ -44,11 +44,11 @@ namespace
             //e restituisce l'indice pos a cui si è fermato.
             std::size_t pos = 0;
             double val = std::stod(pulito, &pos);
-            if(pos != pulito.size())
+            if (pos != pulito.size())
             {   errore = "Errore: il parametro '" + nome + "' usa caratteri non validi (ricorda che il separatore decimale è il punto)!";
                 return false;
             }
-            if(!std::isfinite(val))
+            if (!std::isfinite(val))
             {   errore = "Errore: il parametro '" + nome + "' non è un numero finito!";
                 return false;
             }
@@ -86,7 +86,7 @@ namespace
             //e restituisce l'indice pos a cui si è fermato.
             std::size_t pos = 0;
             int val = std::stoi(pulito, &pos);
-            if(pos != pulito.size())
+            if (pos != pulito.size())
             {   errore = "Errore: il parametro '" + nome + "' non è un numero intero!";
                 return false;
             }
@@ -122,16 +122,16 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         std::string riga;
 		
 		//controllo la funzione
-		if(!leggiRiga(riga, "espressione", errore))
+		if (!leggiRiga(riga, "espressione", errore))
 			return false;
-		if(stringaVuota(riga))
+		if (stringaVuota(riga))
 		{	errore = "Errore: 'espressione' vuota sullo Standard Input!";
 			return false;
 		}
 		cfg.espressione = riga;
 		
 		//controllo x del punto iniziale
-		if(!leggiRiga(riga, "x0", errore) || !parseDouble(riga, cfg.puntoIniziale.x, errore, "x0"))
+		if (!leggiRiga(riga, "x0", errore) || !parseDouble(riga, cfg.puntoIniziale.x, errore, "x0"))
             return false;
             
         //controllo y del punto iniziale
@@ -141,7 +141,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controllo passo
 		if (!leggiRiga(riga, "passo", errore) || !parseDouble(riga, cfg.passo, errore, "passo"))
             return false;
-		if(cfg.passo <= 0)
+		if (cfg.passo <= 0)
 		{	errore = "Errore: è stato inserito un passo negativo o nullo!";	
 			return false;
         }   
@@ -149,7 +149,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controllo soglia sulla norma del gradiente
 		if (!leggiRiga(riga, "soglia", errore) || !parseDouble(riga, cfg.soglia, errore, "soglia")) 
             return false;    
-		if(cfg.soglia <= 0)
+		if (cfg.soglia <= 0)
 		{	errore = "Errore: è stata inserita una soglia sulla norma del gradiente negativa o nulla!";	
 			return false;
         } 
@@ -157,7 +157,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controllo il numero massimo di aggiornamenti
 	    if (!leggiRiga(riga, "maxAggiornamenti", errore) || !parseInt(riga, cfg.maxAggiornamenti, errore, "maxAggiornamenti"))
 			return false;
-		if(cfg.maxAggiornamenti <= 0)
+		if (cfg.maxAggiornamenti <= 0)
 		{	errore = "Errore: il numero massimo di aggiornamenti è negativo o nullo!";
 			return false;
         } 
@@ -169,7 +169,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controlla xMax del dominio
 		if (!leggiRiga(riga, "xMax del dominio", errore) || !parseDouble(riga, cfg.dominio.xMax, errore, "xMax del dominio"))
             return false;  
-		if(cfg.dominio.xMin >= cfg.dominio.xMax)
+		if (cfg.dominio.xMin >= cfg.dominio.xMax)
 		{	errore = "Errore: l'estremo sinistro delle coordinate x del dominio deve essere minore del destro!";
 			return false;
 		}
@@ -181,7 +181,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controlla yMax del dominio
 		if (!leggiRiga(riga, "yMax del dominio", errore) || !parseDouble(riga, cfg.dominio.yMax, errore, "yMax del dominio"))
             return false; 
-		if(cfg.dominio.yMin >= cfg.dominio.yMax)
+		if (cfg.dominio.yMin >= cfg.dominio.yMax)
 		{	errore = "Errore: l'estremo sinistro delle coordinate y del dominio deve essere minore del destro!";
 			return false;
 		}
@@ -207,7 +207,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controllo passo
         if (!parseDouble(argv[4], cfg.passo, errore, "passo"))
             return false;
-		if(cfg.passo <= 0) 
+		if (cfg.passo <= 0) 
 		{	errore = "Errore: è stato inserito un passo negativo o nullo!";	
 			return false;
         }   
@@ -215,7 +215,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controllo soglia sulla norma del gradiente
         if (!parseDouble(argv[5], cfg.soglia, errore, "soglia")) 
             return false;    
-		if(cfg.soglia <= 0) 
+		if (cfg.soglia <= 0) 
 		{	errore = "Errore: è stata inserita una soglia sulla norma del gradiente negativa o nulla!";	
 			return false;
         } 
@@ -235,7 +235,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controlla xMax del dominio
         if (!parseDouble(argv[8], cfg.dominio.xMax, errore, "xMax del dominio"))
             return false;  
-		if(cfg.dominio.xMin >= cfg.dominio.xMax)
+		if (cfg.dominio.xMin >= cfg.dominio.xMax)
 		{	errore = "Errore: l'estremo sinistro delle coordinate x del dominio deve essere minore del destro!";
 			return false;
 		}
@@ -247,7 +247,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controlla yMax del dominio
         if (!parseDouble(argv[10], cfg.dominio.yMax, errore, "yMax del dominio"))
             return false; 
-		if(cfg.dominio.yMin >= cfg.dominio.yMax)
+		if (cfg.dominio.yMin >= cfg.dominio.yMax)
 		{	errore = "Errore: l'estremo sinistro delle coordinate y del dominio deve essere minore del destro!";
 			return false;
 		}
