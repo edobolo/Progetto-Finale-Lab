@@ -7,12 +7,13 @@
 
 namespace
 {
+	//restituisce true se la stringa è vuota
     bool stringaVuota(const std::string expr)
     {
         return expr.find_first_not_of(" \t\n\r\f\v") == std::string::npos;
     }
     
-    //resituisce false se la stringa non si può convertire in double"
+    //resituisce false se la stringa non si può convertire in double (in tal caso aggiorna la stringa errore)
     bool parseDouble(const std::string expr, double& out, std::string& errore, int i)
     {
         if (stringaVuota(expr)) 
