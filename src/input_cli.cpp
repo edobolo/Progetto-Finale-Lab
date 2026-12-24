@@ -57,7 +57,7 @@ namespace
     
     
     //restituisce false se la stringa non si può convertire in int (in tal caso aggiorna la stringa errore)
-    bool parseInt(const std::string& expr, int& out, std::string& errore, int i)
+    bool parseInt(const std::string& expr, int& out, std::string& errore, const std::string& nome)
     {
         if (stringaVuota(expr)) 
         {   errore = "Errore: il parametro '" + nome + "' è una stringa vuota!";
