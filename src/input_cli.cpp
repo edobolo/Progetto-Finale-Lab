@@ -1,20 +1,64 @@
 //Autore: Marco Pastore
 
 #include "input_cli.h"
+#include <stdexcept>  
+#include <cmath>
 
-bool stringaVuota(char* expr)
+namespace
 {
-    if (!expr) return true;
-    return std::string_view(expr).find_first_not_of(" \t\n\r\f\v") == std::string_view::npos;
+    bool stringaVuota(const std::string expr)
+    {
+        if (!expr) return true;
+        return std::string(expr).find_first_not_of(" \t\n\r\f\v") == std::string::npos;
+    }
+    
+    //resituisce false se la stringa non si può convertire in double"
+    bool parseDouble(const std::string expr, double& out, std::string& errore, int i)
+    {
+        if (stringaVuota(expr)) 
+        {   errore = "l'elemento alla posizione numero " + i + " è una stringa vuota!";
+            return false;
+        }
+        
+        try {
+            //il metodo stod converte una stringa in un double
+            //pos è l'indice che indica l'avanzamento di ogni carattere della stringa da convertire
+            //se stod incontra nel suo percorso un carattere non numerico (ad eccezione del punto separatore) si ferma
+            //e restituisce l'indice pos a cui si è fermato.
+            int pos = 0;
+            double val = std::stod(expr, &pos);
+            if(pos != expr.size())
+            {   errore = "l'elemento alla posizione numero " + i + " è una stringa alfanumerica e non numerica!";
+                return false;
+            }
+            if(!std::isfinite(val))
+            {   errore = "l'elemento alla posizione numero " + i + " non è un numero finito!";
+                return false;
+            }
+            
+            out = val;
+            return true;
+        }
+        catch (const std::invalid_argument&)
+            {   errore = "l'elemento alla posizione numero " + i + " non è un numero!";
+                return false;
+            }
+        catch (const std::out_of_range&)
+            {   errore = "l'elemento alla posizione numero " + i + " è un numero troppo grande o troppo piccolo!";
+                return false;
+            }
+    }
+    
+
 }
 
 //restituisce true se i parametri da stdin o da riga di comando sono validi (false altrimenti)
 bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 {
-    /*CONTROLLO DI int agrc
+    /*CONTROLLO DI int argc
         se argc==1 significa che prende da stdin; sennò se prende da riga di comando
         devono per forza esserci 11 parametri.*/
-    if (argc != 1 && argc != 11))
+    if (argc != 1 && argc != 11)
     {   errore = "Numero elementi nella riga di comando errato!";
         return false;
     }
@@ -28,17 +72,19 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
     else if (argc == 11) // <--> se prende da riga di comando
     {
         //controllo la funzione
-        if (stringaVuota(argv[1])
+        if (stringaVuota(argv[1]))
         {   errore = "la funzione inserita è una stringa vuota!";
             return false;
         }
+        cfg.espressione = argv[1];
         
         //controllo x del punto iniziale
-        
+        if (!parseDouble(argv[2], errore, 2)
+            return false;
     }
     
     
-    return false;
+    return true;
 }
 
 //stampa il formato atteso degli input (in caso leggiInput dia false)
