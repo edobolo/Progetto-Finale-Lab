@@ -173,7 +173,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 		}
             
         //controlla yMin del dominio
-		if (!leggiRiga(riga, "yMax del dominio", errore) || !parseDouble(riga, cfg.dominio.yMin, errore, "yMin del dominio"))
+		if (!leggiRiga(riga, "yMin del dominio", errore) || !parseDouble(riga, cfg.dominio.yMin, errore, "yMin del dominio"))
             return false;
             
         //controlla yMax del dominio
