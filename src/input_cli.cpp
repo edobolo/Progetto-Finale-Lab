@@ -5,6 +5,7 @@
 #include <stdexcept>  
 #include <cmath>
 #include <iostream> 
+#include <cstddef>
 
 namespace
 {
@@ -14,7 +15,7 @@ namespace
         return expr.find_first_not_of(" \t\n\r\f\v") == std::string::npos;
     }
     
-	//legge una riga e restiutisce false se l'input finisce prima (errore)
+	//legge una riga e restituisce false se l'input finisce prima (errore)
 	bool leggiRiga(std::string& riga, const std::string& nome, std::string& errore)
 	{
 		if(!std::getline(std::cin, riga))
@@ -23,6 +24,7 @@ namespace
 		}
 		return true;
 	}
+	
     //restituisce false se la stringa non si può convertire in double (in tal caso aggiorna la stringa errore)
     bool parseDouble(const std::string& expr, double& out, std::string& errore, const std::string& nome)
     {
@@ -31,9 +33,9 @@ namespace
             return false;
         }
 		
-	//trova l'ultimo carattere che non è uno spazio
-	std::size_t fine = expr.find_last_not_of(" \t\n\r\f\v");
-	std::string pulito = expr.substr(0, fine + 1);
+		//trova l'ultimo carattere che non è uno spazio
+		std::size_t fine = expr.find_last_not_of(" \t\n\r\f\v");
+		std::string pulito = expr.substr(0, fine + 1);
         
         try {
             //il metodo stod converte una stringa in un double
@@ -43,7 +45,7 @@ namespace
             std::size_t pos = 0;
             double val = std::stod(pulito, &pos);
             if(pos != pulito.size())
-            {   errore = "Errore: il parametro '" + nome + "' è una stringa alfanumerica e non numerica!";
+            {   errore = "Errore: il parametro '" + nome + "' usa caratteri non validi(ricorda che il separatore decimale è il punto)";
                 return false;
             }
             if(!std::isfinite(val))
@@ -123,7 +125,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 		if(!leggiRiga(riga, "espressione", errore))
 			return false;
 		if(stringaVuota(riga))
-		{	errore = "Errore: espressione mancante o vuota sullo Standard Input!";
+		{	errore = "Errore: 'espressione' vuota sullo Standard Input!";
 			return false;
 		}
 		cfg.espressione = riga;
@@ -205,7 +207,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controllo passo
         if (!parseDouble(argv[4], cfg.passo, errore, "passo"))
             return false;
-		if(cfg.passo <= 0) //non è accettato un passo negativo
+		if(cfg.passo <= 0) 
 		{	errore = "Errore: è stato inserito un passo negativo o nullo!";	
 			return false;
         }   
@@ -213,7 +215,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controllo soglia sulla norma del gradiente
         if (!parseDouble(argv[5], cfg.soglia, errore, "soglia")) 
             return false;    
-		if(cfg.soglia <= 0) //non è accettata una soglia negativa
+		if(cfg.soglia <= 0) 
 		{	errore = "Errore: è stata inserita una soglia sulla norma del gradiente negativa o nulla!";	
 			return false;
         } 
@@ -264,4 +266,7 @@ void stampaUso(const char* nomeProgramma)
               << "  " << nomeProgramma << "  (legge i 10 parametri uno per riga da stdin)\n";
 }
 
-
+/* N.B.: avrei potuto mettere le condizioni di esistenza dei vari numeri (una volta appurato che sono int/double) in una funzione o 
+		 in uno namespace per evitare ripetizioni di codice. Tuttavia, qualora si l'utente usasse stdin, prima della segnalazione dell'
+		 errore dovrebbe scrivere tutti i campi, anche se magari il campo sbagliato era uno dei primi
+*/
