@@ -1,5 +1,7 @@
 //Autore: Marco Pastore
-
+/*  N.B.: ho gestito sia l'input da stdin sia quello da riga di comando perché in punti diversi la traccia
+		  fa riferimento a entrambe le modalità */
+		 
 #include "input_cli.h"
 #include <string>
 #include <stdexcept>  
@@ -117,7 +119,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
     }
     
     //CONTROLLO DI char* argv[]
-    if (argc == 1) // <--> se prende da stdin
+    if (argc == 1) // <--> prende da stdin
     {   
         std::string riga;
 		
@@ -187,7 +189,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 		}
     }
     
-    else if (argc == 11) // <--> se prende da riga di comando
+    else // caso in cui argc=11 e quindi prende da riga di comando
     {
         //controllo la funzione
         if (stringaVuota(argv[1]))
@@ -223,7 +225,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
        //controllo il numero massimo di aggiornamenti
         if (!parseInt(argv[6], cfg.maxAggiornamenti, errore, "maxAggiornamenti"))
 			return false;
-		if(cfg.maxAggiornamenti <= 0)
+		if (cfg.maxAggiornamenti <= 0)
 		{	errore = "Errore: il numero massimo di aggiornamenti è negativo o nullo!";
 			return false;
         } 
