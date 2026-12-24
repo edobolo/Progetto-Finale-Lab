@@ -8,18 +8,22 @@
 namespace
 {
 	//restituisce true se la stringa è vuota
-    bool stringaVuota(const std::string expr)
+    bool stringaVuota(const std::string& expr)
     {
         return expr.find_first_not_of(" \t\n\r\f\v") == std::string::npos;
     }
     
     //resituisce false se la stringa non si può convertire in double (in tal caso aggiorna la stringa errore)
-    bool parseDouble(const std::string expr, double& out, std::string& errore, int i)
+    bool parseDouble(const std::string& expr, double& out, std::string& errore, int i)
     {
         if (stringaVuota(expr)) 
         {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è una stringa vuota!";
             return false;
         }
+		
+	//trova l'ultimo carattere che non è uno spazio
+	std::size_t fine = expr.find_last_not_of(" \t\n\r\f\v");
+	std::string pulito = expr.substr(0, fine + 1);
         
         try {
             //il metodo stod converte una stringa in un double
@@ -27,8 +31,8 @@ namespace
             //se stod incontra nel suo percorso un carattere non numerico (ad eccezione del punto separatore) si ferma
             //e restituisce l'indice pos a cui si è fermato.
             std::size_t pos = 0;
-            double val = std::stod(expr, &pos);
-            if(pos != expr.size())
+            double val = std::stod(pulito, &pos);
+            if(pos != pulito.size())
             {   errore = "l'elemento alla posizione numero " + std::to_string(i) + " è una stringa alfanumerica e non numerica!";
                 return false;
             }
