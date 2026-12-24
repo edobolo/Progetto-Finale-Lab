@@ -133,7 +133,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         if (!parseDouble(argv[4], cfg.passo, errore, 4))
             return false;
 		if(cfg.passo <= 0) //non è accettato un passo negativo
-		{	errore = "Errore: è stato inserito un passo negativo!";	
+		{	errore = "Errore: è stato inserito un passo negativo o nullo!";	
 			return false;
         }   
 		
@@ -141,7 +141,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         if (!parseDouble(argv[5], cfg.soglia, errore, 5)) 
             return false;    
 		if(cfg.soglia <= 0) //non è accettata una soglia negativa
-		{	errore = "Errore: è stato inserito una soglia sulla norma del gradiente negativa!";	
+		{	errore = "Errore: è stato inserito una soglia sulla norma del gradiente negativa o nulla!";	
 			return false;
         } 
         
@@ -149,7 +149,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         if (!parseInt(argv[6], cfg.maxAggiornamenti, errore, 6))
 			return false;
 		if(cfg.maxAggiornamenti <= 0)
-		{	errore = "Errore: è stato il numero massimo di aggiornamenti negativo!";
+		{	errore = "Errore: il numero massimo di aggiornamenti è negativo o nullo!";
 			return false;
         } 
             
@@ -160,8 +160,8 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controlla xMax del dominio
         if (!parseDouble(argv[8], cfg.dominio.xMax, errore, 8))
             return false;  
-		if(cfg.dominio.xMin > cfg.dominio.xMax)
-		{	errore = "Errore: l'estremo sinistro delle coordinate x del dominio è maggiore del destro!";
+		if(cfg.dominio.xMin >= cfg.dominio.xMax)
+		{	errore = "Errore: l'estremo sinistro delle coordinate x del dominio è maggiore o uguae del destro!";
 			return false;
 		}
             
@@ -172,8 +172,8 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controlla yMax del dominio
         if (!parseDouble(argv[10], cfg.dominio.yMax, errore, 10))
             return false; 
-		if(cfg.dominio.yMin > cfg.dominio.yMax)
-		{	errore = "Errore: l'estremo sinistro delle coordinate y del dominio è maggiore del destro!";
+		if(cfg.dominio.yMin >= cfg.dominio.yMax)
+		{	errore = "Errore: l'estremo sinistro delle coordinate y del dominio è maggiore o uguale del destro!";
 			return false;
 		}
     }
