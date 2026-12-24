@@ -45,7 +45,7 @@ namespace
             std::size_t pos = 0;
             double val = std::stod(pulito, &pos);
             if(pos != pulito.size())
-            {   errore = "Errore: il parametro '" + nome + "' usa caratteri non validi(ricorda che il separatore decimale è il punto)";
+            {   errore = "Errore: il parametro '" + nome + "' usa caratteri non validi (ricorda che il separatore decimale è il punto)!";
                 return false;
             }
             if(!std::isfinite(val))
@@ -141,7 +141,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controllo passo
 		if (!leggiRiga(riga, "passo", errore) || !parseDouble(riga, cfg.passo, errore, "passo"))
             return false;
-		if(cfg.passo <= 0) //non è accettato un passo negativo
+		if(cfg.passo <= 0)
 		{	errore = "Errore: è stato inserito un passo negativo o nullo!";	
 			return false;
         }   
@@ -149,7 +149,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
         //controllo soglia sulla norma del gradiente
 		if (!leggiRiga(riga, "soglia", errore) || !parseDouble(riga, cfg.soglia, errore, "soglia")) 
             return false;    
-		if(cfg.soglia <= 0) //non è accettata una soglia negativa
+		if(cfg.soglia <= 0)
 		{	errore = "Errore: è stata inserita una soglia sulla norma del gradiente negativa o nulla!";	
 			return false;
         } 
@@ -266,7 +266,7 @@ void stampaUso(const char* nomeProgramma)
               << "  " << nomeProgramma << "  (legge i 10 parametri uno per riga da stdin)\n";
 }
 
-/* N.B.: avrei potuto mettere le condizioni di esistenza dei vari numeri (una volta appurato che sono int/double) in una funzione o 
-		 in uno namespace per evitare ripetizioni di codice. Tuttavia, qualora si l'utente usasse stdin, prima della segnalazione dell'
+/* N.B.: avrei potuto mettere le condizioni di esistenza dei vari numeri (una volta appurato che sono int/double) in una funzione
+		 (dentro il namespace anonimo) per evitare ripetizioni di codice. Tuttavia, qualora l'utente usasse stdin, prima della segnalazione dell'
 		 errore dovrebbe scrivere tutti i campi, anche se magari il campo sbagliato era uno dei primi
 */
