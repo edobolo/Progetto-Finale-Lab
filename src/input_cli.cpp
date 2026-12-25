@@ -124,10 +124,10 @@ namespace
 			}
 			
 			if (!parseDouble(riga, out, errore, nome))
-			{	std::cerr << errore << " Riprova (o scrivi 'q' per uscire).\n";
+			{	std::cerr << "  " << errore << " Riprova (o scrivi 'q' per uscire).\n";
 			}
 			else if (haMin && out <=  minEscluso) //controllo di condizioni di esistenza del parametro (se necessario ovvero se haMin è true)
-			{	std::cerr << "Errore: '" << nome << "' deve essere > " << minEscluso
+			{	std::cerr << "  Errore: '" << nome << "' deve essere > " << minEscluso
 					      << ". Riprova (o scrivi 'q' per uscire).\n";
 			}
 			else 
@@ -157,10 +157,10 @@ namespace
 				}
 				
 				if (!parseInt(riga, out, errore, nome))
-				{	std::cerr << errore << " Riprova (o scrivi 'q' per uscire).\n";
+				{	std::cerr << "  " << errore << " Riprova (o scrivi 'q' per uscire).\n";
 				}
 				else if (out <=  minEscluso) //controllo di condizioni di esistenza del parametro 
-				{	std::cerr << "Errore: '" << nome << "' deve essere > " << minEscluso
+				{	std::cerr << "  Errore: '" << nome << "' deve essere > " << minEscluso
 							  << ". Riprova (o scrivi 'q' per uscire).\n";
 				}
 				
@@ -192,18 +192,18 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 		
 		//controllo l'espressione
 		bool continua = true;
-		while(continua) //il ciclo continua finché non viene inserito un input valido
+		while (continua) //il ciclo continua finché non viene inserito un input valido
 		{
 			std::cout << "Inserisci l'espressione: ";
-			if(!leggiRiga(riga, "espressione", errore))
+			if (!leggiRiga(riga, "espressione", errore))
 				return false;
 			
 			if (riga == "q" || riga == "Q")//'q'/'Q' è un carattere sentinella che l'utente deve inserire per finire.
 			{	errore.clear();//svuoto errore così il main capisce che l'utente ha scelto di uscire
 				return false;
 			}
-			else if(stringaVuota(riga))
-			{	std::cerr << "Errore: 'espressione' vuota!\nRiprova o scrivi 'q' per uscire\n";
+			else if (stringaVuota(riga))
+			{	std::cerr << "  Errore: 'espressione' vuota!\nRiprova o scrivi 'q' per uscire\n";
 			}
 			else 
 			{	cfg.espressione = riga;

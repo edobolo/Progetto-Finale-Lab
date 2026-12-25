@@ -15,21 +15,21 @@ int main(int argc, char* argv[])
 	Config cfg{};
 	std::string errore;
 	
-	if(!leggiInput(argc, argv, cfg, errore))
+	if (!leggiInput(argc, argv, cfg, errore))
 	{
-		if(errore.empty())
+		if (errore.empty())
 		{	std::cout << "Uscita richiesta dall'utente.\n";
 			return 0;
 		}
 		
-		std::cerr << "	" << errore << '\n';
+		std::cerr << errore << '\n';
 		stampaUso(argv[0]);
 		return 1;
 	}
 	
 	//stampa per testare input_cli
 		std::cout 
-		        << "Parametri validi:\n"
+		        << "\nParametri validi:\n"
 	            << " espressione: " << cfg.espressione << '\n'
 				<< " punto iniziale: (" << cfg.puntoIniziale.x << ", " << cfg.puntoIniziale.y << ")\n"
 				<< " passo: " << cfg.passo << '\n'
