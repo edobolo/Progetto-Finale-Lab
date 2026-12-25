@@ -22,7 +22,7 @@ int main(int argc, char* argv[])
 			return 0;
 		}
 		
-		std::cerr << errore << '\n';
+		std::cerr << "	" << errore << '\n';
 		stampaUso(argv[0]);
 		return 1;
 	}
@@ -30,7 +30,7 @@ int main(int argc, char* argv[])
 	//stampa per testare input_cli
 		std::cout 
 		        << "Parametri validi:\n"
-	            << "espressione: " << cfg.espressione << '\n'
+	            << " espressione: " << cfg.espressione << '\n'
 				<< " punto iniziale: (" << cfg.puntoIniziale.x << ", " << cfg.puntoIniziale.y << ")\n"
 				<< " passo: " << cfg.passo << '\n'
 				<< " soglia: " << cfg.soglia << '\n'
