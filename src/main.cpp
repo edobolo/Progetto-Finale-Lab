@@ -8,8 +8,9 @@
 #include "mesh.h"
 #include "render.h"
 #include "tipi.h"
+#include "input_cli.h"
 
-int main(int agrc, char* argv[])
+int main(int argc, char* argv[])
 {
 	Config cfg{};
 	std::string errore;
