@@ -6,7 +6,8 @@
 #include <string>
 #include "tipi.h"
 
-//restituisce true se i parametri da stdin o da riga di comando sono validi (false altrimenti)
+//legge e valida i parametri da stdin o da riga di comando salvandoli in cfg; 
+//restituisce true se sono validi, false altrimenti (aggiornando la stringa errore)
 bool leggiInput(int argc, char* argv[], Config& cgf, std::string& errore);
 
 //stampa il formato atteso degli input (in caso leggiInput dia false)
