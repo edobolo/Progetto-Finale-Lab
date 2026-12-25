@@ -11,13 +11,13 @@
 
 namespace
 {
-	//restituisce true se la stringa è vuota
+	//restituisce true se la stringa è vuota o contiene spazi/caratteri bianchi
     bool stringaVuota(const std::string& expr)
     {
         return expr.find_first_not_of(" \t\n\r\f\v") == std::string::npos;
     }
     
-	//legge una riga e restituisce false se l'input finisce prima (errore)
+	//legge una riga da standard input e restituisce false se l'input finisce prima (errore)
 	bool leggiRiga(std::string& riga, const std::string& nome, std::string& errore)
 	{
 		if (!std::getline(std::cin, riga))
@@ -35,15 +35,13 @@ namespace
             return false;
         }
 		
-		//trova l'ultimo carattere che non è uno spazio
+		//trova l'ultimo carattere che non è uno spazio o un carattere bianco
 		std::size_t fine = expr.find_last_not_of(" \t\n\r\f\v");
 		std::string pulito = expr.substr(0, fine + 1);
         
         try {
-            //il metodo stod converte una stringa in un double
-            //pos è l'indice che indica l'avanzamento di ogni carattere della stringa da convertire
-            //se stod incontra nel suo percorso un carattere non numerico (ad eccezione del punto separatore) si ferma
-            //e restituisce l'indice pos a cui si è fermato.
+           // std::stod converte la stringa in double e scrive in pos l'indice del primo carattere non convertito
+		   // (accetta spazi iniziali, segno, punto decimale, notazione scientifica, inf/nan)
             std::size_t pos = 0;
             double val = std::stod(pulito, &pos);
             if (pos != pulito.size())
@@ -82,10 +80,8 @@ namespace
 	std::string pulito = expr.substr(0, fine + 1);
         
         try {
-            //il metodo stoi converte una stringa in un int
-            //pos è l'indice che indica l'avanzamento di ogni carattere della stringa da convertire
-            //se stoi incontra nel suo percorso un carattere non numerico (compreso il punto separatore) si ferma
-            //e restituisce l'indice pos a cui si è fermato.
+            // std::stoi converte la stringa in int e scrive in pos l'indice del primo carattere non convertito
+			// (accetta spazi iniziali e segno; si ferma su punto decimale o altri caratteri non numerici)
             std::size_t pos = 0;
             int val = std::stoi(pulito, &pos);
             if (pos != pulito.size())
@@ -107,18 +103,17 @@ namespace
     }
 }
 
-//restituisce true se i parametri da stdin o da riga di comando sono validi (false altrimenti)
+//legge e valida i parametri da stdin o da riga di comando salvandoli in cfg; restituisce true se sono validi, false altrimenti (aggiornando la stringa errore)
 bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 {
     /*CONTROLLO DI int argc
-        se argc==1 significa che prende da stdin; sennò se prende da riga di comando
-        devono per forza esserci 11 parametri.*/
+       se argc==1 significa che prende da stdin; sennò se prende da riga di comando
+       devono per forza esserci 11 elementi.*/
     if (argc != 1 && argc != 11)
     {   errore = "Errore: numero di elementi nella riga di comando errato!";
         return false;
     }
     
-    //CONTROLLO DI char* argv[]
     if (argc == 1) // <--> prende da stdin
     {   
         std::string riga;
@@ -164,11 +159,11 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 			return false;
         } 
             
-		//controlla xMin del dominio
+		//controllo xMin del dominio
 		if (!leggiRiga(riga, "xMin del dominio", errore) || !parseDouble(riga, cfg.dominio.xMin, errore, "xMin del dominio"))
             return false;
             
-        //controlla xMax del dominio
+        //controllo xMax del dominio
 		if (!leggiRiga(riga, "xMax del dominio", errore) || !parseDouble(riga, cfg.dominio.xMax, errore, "xMax del dominio"))
             return false;  
 		if (cfg.dominio.xMin >= cfg.dominio.xMax)
@@ -176,11 +171,11 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 			return false;
 		}
             
-        //controlla yMin del dominio
+        //controllo yMin del dominio
 		if (!leggiRiga(riga, "yMin del dominio", errore) || !parseDouble(riga, cfg.dominio.yMin, errore, "yMin del dominio"))
             return false;
             
-        //controlla yMax del dominio
+        //controllo yMax del dominio
 		if (!leggiRiga(riga, "yMax del dominio", errore) || !parseDouble(riga, cfg.dominio.yMax, errore, "yMax del dominio"))
             return false; 
 		if (cfg.dominio.yMin >= cfg.dominio.yMax)
@@ -189,7 +184,7 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 		}
     }
     
-    else // caso in cui argc=11 e quindi prende da riga di comando
+    else // caso in cui argc==11 e quindi prende da riga di comando
     {
         //controllo la funzione
         if (stringaVuota(argv[1]))
@@ -230,11 +225,11 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 			return false;
         } 
             
-		//controlla xMin del dominio
+		//controllo xMin del dominio
         if (!parseDouble(argv[7], cfg.dominio.xMin, errore, "xMin del dominio"))
             return false;
             
-        //controlla xMax del dominio
+        //controllo xMax del dominio
         if (!parseDouble(argv[8], cfg.dominio.xMax, errore, "xMax del dominio"))
             return false;  
 		if (cfg.dominio.xMin >= cfg.dominio.xMax)
@@ -242,19 +237,18 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 			return false;
 		}
             
-        //controlla yMin del dominio
+        //controllo yMin del dominio
         if (!parseDouble(argv[9], cfg.dominio.yMin, errore, "yMin del dominio"))
             return false;
             
-        //controlla yMax del dominio
+        //controllo yMax del dominio
         if (!parseDouble(argv[10], cfg.dominio.yMax, errore, "yMax del dominio"))
             return false; 
 		if (cfg.dominio.yMin >= cfg.dominio.yMax)
 		{	errore = "Errore: l'estremo sinistro delle coordinate y del dominio deve essere minore del destro!";
 			return false;
 		}
-    }
-    
+    }  
     
     return true;
 }
@@ -268,7 +262,7 @@ void stampaUso(const char* nomeProgramma)
               << "  " << nomeProgramma << "  (legge i 10 parametri uno per riga da stdin)\n";
 }
 
-/* N.B.: avrei potuto mettere le condizioni di esistenza dei vari numeri (una volta appurato che sono int/double) in una funzione
-		 (dentro il namespace anonimo) per evitare ripetizioni di codice. Tuttavia, qualora l'utente usasse stdin, prima della segnalazione dell'
-		 errore dovrebbe scrivere tutti i campi, anche se magari il campo sbagliato era uno dei primi
+/* N.B.: avrei potuto mettere le condizioni di esistenza dei vari parametri - una volta appurato che sono int/double - in un'unica funzione
+		 dentro il namespace anonimo per evitare ripetizioni di codice. Tuttavia, qualora l'utente usasse stdin, prima della segnalazione 
+		 dell'errore dovrebbe scrivere tutti i campi, anche se magari il campo sbagliato è uno dei primi.
 */
