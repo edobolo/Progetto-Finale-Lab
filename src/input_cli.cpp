@@ -75,9 +75,9 @@ namespace
             return false;
         }
 		
-	//trova l'ultimo carattere che non è uno spazio
-	std::size_t fine = expr.find_last_not_of(" \t\n\r\f\v");
-	std::string pulito = expr.substr(0, fine + 1);
+		//trova l'ultimo carattere che non è uno spazio
+		std::size_t fine = expr.find_last_not_of(" \t\n\r\f\v");
+		std::string pulito = expr.substr(0, fine + 1);
         
         try {
             // std::stoi converte la stringa in int e scrive in pos l'indice del primo carattere non convertito
@@ -101,7 +101,67 @@ namespace
                 return false;
             }
     }
-}
+	
+	//Per stdin. Restituisce true se l'utente ha inserito un valore valido (o 'q' mettendo annullato = true)
+	bool chiediDouble(const std::string& prompt, const std::string& nome, double& out, double minEscluso,
+					  bool haMin, std::string& errore)
+	{
+		std::string riga;
+		bool continua = true;
+		while(continua)
+		{
+			std::cout << prompt;
+			if (!leggiRiga(riga, nome, errore))
+				return false;
+			if (riga == "q" || riga == "Q")
+			{	annullato = true;
+				errore.clear();
+				return false;
+			}
+			
+			if (!parseDouble(riga, out, errore, nome))
+			{	std::cerr << errore << "Riprova (o scrivi 'q' per uscire).\n";
+			}
+			else if (haMin && out <=  minEscluso)
+			{	std::cerr << "Errore: '" << nome << "' deve essere >" << minEscluso
+					      << ". Riprova (o scrivi 'q' per uscire).\n";
+			}
+			else 
+				continua = false;
+		}
+		return true;
+	}				  
+
+	bool chiediInt(const std::string& prompt, const std::string& nome, int& out,
+				   int minEscluso, std::string& errore)
+	{	
+		std::string riga;
+		bool continua = true;
+			while(continua)
+			{
+				std::cout << prompt;
+				if (!leggiRiga(riga, nome, errore))
+					return false;
+				if (riga == "q" || riga == "Q")
+				{	annullato = true;
+					errore.clear();
+					return false;
+				}
+				
+				if (!parseInt(riga, out, errore, nome))
+				{	std::cerr << errore << "Riprova (o scrivi 'q' per uscire).\n";
+				}
+				else if (out <=  minEscluso)
+				{	std::cerr << "Errore: '" << nome << "' deve essere >" << minEscluso
+							  << ". Riprova (o scrivi 'q' per uscire).\n";
+				}
+				
+				else
+					continua = false;
+			}
+		return true;
+	}	
+}	
 
 //legge e valida i parametri da stdin o da riga di comando salvandoli in cfg; restituisce true se sono validi, false altrimenti (aggiornando la stringa errore)
 bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
@@ -116,72 +176,53 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
     
     if (argc == 1) // <--> prende da stdin
     {   
-        std::string riga;
+        std::cout << "Modalità interattiva (inserisci 'q' per uscire).\n";
+		bool annullato = false;
+		std::string riga;
 		
-		//controllo la funzione
-		if (!leggiRiga(riga, "espressione", errore))
-			return false;
-		if (stringaVuota(riga))
-		{	errore = "Errore: 'espressione' vuota sullo Standard Input!";
-			return false;
+		//controllo l'espressione
+		bool continua = true;
+		while(continua)
+		{
+			std::cout << "Inserisci l'espressione: ";
+			if(!leggiRiga(riga, "espressione", errore))
+				return false;
+			if (riga == "q" || riga == "Q")
+			{	errore.clear();
+				return false;
+			}
+			else if(stringaVuota(riga))
+			{	std::cerr << "Errore: 'espressione' vuota!\nRiprova o scrivi 'q' per uscire\n";
+			}
+			else 
+			{	cfg.espressione = riga;
+				continua = false;
+			}
 		}
-		cfg.espressione = riga;
 		
-		//controllo x del punto iniziale
-		if (!leggiRiga(riga, "x0", errore) || !parseDouble(riga, cfg.puntoIniziale.x, errore, "x0"))
-            return false;
-            
-        //controllo y del punto iniziale
-        if (!leggiRiga(riga, "y0", errore) || !parseDouble(riga, cfg.puntoIniziale.y, errore, "y0"))
-            return false;
-       
-        //controllo passo
-		if (!leggiRiga(riga, "passo", errore) || !parseDouble(riga, cfg.passo, errore, "passo"))
-            return false;
-		if (cfg.passo <= 0)
-		{	errore = "Errore: è stato inserito un passo negativo o nullo!";	
+		//controllo gli altri parametri numerici
+		if (!chiediDouble("x0: ", "x0", cfg.puntoIniziale.x, 0.0, false, errore)) 
 			return false;
-        }   
+		if (!chiediDouble("y0: ", "y0", cfg.puntoIniziale.y, 0.0, false, errore)) 
+			return false;
+		if (!chiediDouble("passo (> 0): ", "passo", cfg.passo, 0.0, true, errore)) 
+			return false;
+		if (!chiediDouble("soglia (> 0): ", "soglia", cfg.soglia, 0.0, true, errore)) 
+			return false;
+		if (!chiediInt("maxAggiornamenti (> 0): ", "maxAggiornamenti", cfg.maxAggiornamenti, 0, errore)) 
+			return false;
 		
-        //controllo soglia sulla norma del gradiente
-		if (!leggiRiga(riga, "soglia", errore) || !parseDouble(riga, cfg.soglia, errore, "soglia")) 
-            return false;    
-		if (cfg.soglia <= 0)
-		{	errore = "Errore: è stata inserita una soglia sulla norma del gradiente negativa o nulla!";	
+		// 3. Dominio x (richiede xMin < xMax)
+		if (!chiediDouble("xMin del dominio: ", "xMin del dominio", cfg.dominio.xMin, 0.0, false, errore)) 
 			return false;
-        } 
-        
-        //controllo il numero massimo di aggiornamenti
-	    if (!leggiRiga(riga, "maxAggiornamenti", errore) || !parseInt(riga, cfg.maxAggiornamenti, errore, "maxAggiornamenti"))
+		if (!chiediDouble("xMax del dominio (> xMin): ", "xMax del dominio", cfg.dominio.xMax, cfg.dominio.xMin, true, errore)) 
 			return false;
-		if (cfg.maxAggiornamenti <= 0)
-		{	errore = "Errore: il numero massimo di aggiornamenti è negativo o nullo!";
+
+		// 4. Dominio y (richiede yMin < yMax)
+		if (!chiediDouble("yMin del dominio: ", "yMin del dominio", cfg.dominio.yMin, 0.0, false, errore)) 
 			return false;
-        } 
-            
-		//controllo xMin del dominio
-		if (!leggiRiga(riga, "xMin del dominio", errore) || !parseDouble(riga, cfg.dominio.xMin, errore, "xMin del dominio"))
-            return false;
-            
-        //controllo xMax del dominio
-		if (!leggiRiga(riga, "xMax del dominio", errore) || !parseDouble(riga, cfg.dominio.xMax, errore, "xMax del dominio"))
-            return false;  
-		if (cfg.dominio.xMin >= cfg.dominio.xMax)
-		{	errore = "Errore: l'estremo sinistro delle coordinate x del dominio deve essere minore del destro!";
+		if (!chiediDouble("yMax del dominio (> yMin): ", "yMax del dominio", cfg.dominio.yMax, cfg.dominio.yMin, true, errore)) 
 			return false;
-		}
-            
-        //controllo yMin del dominio
-		if (!leggiRiga(riga, "yMin del dominio", errore) || !parseDouble(riga, cfg.dominio.yMin, errore, "yMin del dominio"))
-            return false;
-            
-        //controllo yMax del dominio
-		if (!leggiRiga(riga, "yMax del dominio", errore) || !parseDouble(riga, cfg.dominio.yMax, errore, "yMax del dominio"))
-            return false; 
-		if (cfg.dominio.yMin >= cfg.dominio.yMax)
-		{	errore = "Errore: l'estremo sinistro delle coordinate y del dominio deve essere minore del destro!";
-			return false;
-		}
     }
     
     else // caso in cui argc==11 e quindi prende da riga di comando
