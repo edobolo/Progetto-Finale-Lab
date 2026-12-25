@@ -28,6 +28,7 @@ namespace
 	}
 	
     //restituisce false se la stringa non si può convertire in double (in tal caso aggiorna la stringa errore)
+	//altrimenti converte in double e restituisce true
     bool parseDouble(const std::string& expr, double& out, std::string& errore, const std::string& nome)
     {
         if (stringaVuota(expr)) 
@@ -68,6 +69,7 @@ namespace
     
     
     //restituisce false se la stringa non si può convertire in int (in tal caso aggiorna la stringa errore)
+	//altrimenti converte in int e restituisce true
     bool parseInt(const std::string& expr, int& out, std::string& errore, const std::string& nome)
     {
         if (stringaVuota(expr)) 
@@ -102,28 +104,30 @@ namespace
             }
     }
 	
-	//Per stdin. Restituisce true se l'utente ha inserito un valore valido (o 'q' mettendo annullato = true)
+	//Per stdin. Restituisce true se l'utente ha inserito un valore valido.
+	//fa anche il controllo che il numero inserito, una volta appurato che è un numero, rispetti le condizioni di esistenza del suo parametro
 	bool chiediDouble(const std::string& prompt, const std::string& nome, double& out, double minEscluso,
 					  bool haMin, std::string& errore)
 	{
 		std::string riga;
 		bool continua = true;
+		
+		//il ciclo continua finché non viene inserito un input valido
 		while(continua)
 		{
 			std::cout << prompt;
 			if (!leggiRiga(riga, nome, errore))
 				return false;
-			if (riga == "q" || riga == "Q")
-			{	annullato = true;
-				errore.clear();
+			if (riga == "q" || riga == "Q") //'q'/'Q' è un carattere sentinella che l'utente deve inserire per finire.
+			{	errore.clear(); //svuoto errore così il main capisce che l'utente ha scelto di uscire
 				return false;
 			}
 			
 			if (!parseDouble(riga, out, errore, nome))
-			{	std::cerr << errore << "Riprova (o scrivi 'q' per uscire).\n";
+			{	std::cerr << errore << " Riprova (o scrivi 'q' per uscire).\n";
 			}
 			else if (haMin && out <=  minEscluso)
-			{	std::cerr << "Errore: '" << nome << "' deve essere >" << minEscluso
+			{	std::cerr << "Errore: '" << nome << "' deve essere > " << minEscluso
 					      << ". Riprova (o scrivi 'q' per uscire).\n";
 			}
 			else 
@@ -132,27 +136,30 @@ namespace
 		return true;
 	}				  
 
+	//Per stdin. Restituisce true se l'utente ha inserito un valore valido (o 'q' con errore vuoto)
+	//fa anche il controllo che il numero inserito, una volta appurato che è un numero, rispetti le condizioni di esistenza del suo parametro
 	bool chiediInt(const std::string& prompt, const std::string& nome, int& out,
 				   int minEscluso, std::string& errore)
 	{	
 		std::string riga;
 		bool continua = true;
+		
+			//il ciclo continua finché non viene inserito un input valido
 			while(continua)
 			{
 				std::cout << prompt;
 				if (!leggiRiga(riga, nome, errore))
 					return false;
-				if (riga == "q" || riga == "Q")
-				{	annullato = true;
-					errore.clear();
+				if (riga == "q" || riga == "Q")//'q'/'Q' è un carattere sentinella che l'utente deve inserire per finire.
+				{	errore.clear();//svuoto errore così il main capisce che l'utente ha scelto di uscire
 					return false;
 				}
 				
 				if (!parseInt(riga, out, errore, nome))
-				{	std::cerr << errore << "Riprova (o scrivi 'q' per uscire).\n";
+				{	std::cerr << errore << " Riprova (o scrivi 'q' per uscire).\n";
 				}
 				else if (out <=  minEscluso)
-				{	std::cerr << "Errore: '" << nome << "' deve essere >" << minEscluso
+				{	std::cerr << "Errore: '" << nome << "' deve essere > " << minEscluso
 							  << ". Riprova (o scrivi 'q' per uscire).\n";
 				}
 				
@@ -177,7 +184,6 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
     if (argc == 1) // <--> prende da stdin
     {   
         std::cout << "Modalità interattiva (inserisci 'q' per uscire).\n";
-		bool annullato = false;
 		std::string riga;
 		
 		//controllo l'espressione
@@ -200,25 +206,33 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 			}
 		}
 		
-		//controllo gli altri parametri numerici
+		//controllo x punto iniziale
 		if (!chiediDouble("x0: ", "x0", cfg.puntoIniziale.x, 0.0, false, errore)) 
 			return false;
+		
+		//controllo y punto iniziale
 		if (!chiediDouble("y0: ", "y0", cfg.puntoIniziale.y, 0.0, false, errore)) 
 			return false;
+		
+		//controllo passo
 		if (!chiediDouble("passo (> 0): ", "passo", cfg.passo, 0.0, true, errore)) 
 			return false;
+		
+		//controllo soglia
 		if (!chiediDouble("soglia (> 0): ", "soglia", cfg.soglia, 0.0, true, errore)) 
 			return false;
+		
+		//controllo maxAggiornamenti
 		if (!chiediInt("maxAggiornamenti (> 0): ", "maxAggiornamenti", cfg.maxAggiornamenti, 0, errore)) 
 			return false;
 		
-		// 3. Dominio x (richiede xMin < xMax)
+		//Dominio x (richiede xMin < xMax)
 		if (!chiediDouble("xMin del dominio: ", "xMin del dominio", cfg.dominio.xMin, 0.0, false, errore)) 
 			return false;
 		if (!chiediDouble("xMax del dominio (> xMin): ", "xMax del dominio", cfg.dominio.xMax, cfg.dominio.xMin, true, errore)) 
 			return false;
 
-		// 4. Dominio y (richiede yMin < yMax)
+		//Dominio y (richiede yMin < yMax)
 		if (!chiediDouble("yMin del dominio: ", "yMin del dominio", cfg.dominio.yMin, 0.0, false, errore)) 
 			return false;
 		if (!chiediDouble("yMax del dominio (> yMin): ", "yMax del dominio", cfg.dominio.yMax, cfg.dominio.yMin, true, errore)) 

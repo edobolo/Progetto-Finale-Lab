@@ -17,6 +17,11 @@ int main(int argc, char* argv[])
 	
 	if(!leggiInput(argc, argv, cfg, errore))
 	{
+		if(errore.empty())
+		{	std::cout << "Uscita richiesta dall'utente.\n";
+			return 0;
+		}
+		
 		std::cerr << errore << '\n';
 		stampaUso(argv[0]);
 		return 1;
