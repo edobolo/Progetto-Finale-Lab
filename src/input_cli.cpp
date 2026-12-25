@@ -126,7 +126,7 @@ namespace
 			if (!parseDouble(riga, out, errore, nome))
 			{	std::cerr << errore << " Riprova (o scrivi 'q' per uscire).\n";
 			}
-			else if (haMin && out <=  minEscluso)
+			else if (haMin && out <=  minEscluso) //controllo di condizioni di esistenza del parametro (se necessario ovvero se haMin è true)
 			{	std::cerr << "Errore: '" << nome << "' deve essere > " << minEscluso
 					      << ". Riprova (o scrivi 'q' per uscire).\n";
 			}
@@ -136,7 +136,7 @@ namespace
 		return true;
 	}				  
 
-	//Per stdin. Restituisce true se l'utente ha inserito un valore valido (o 'q' con errore vuoto)
+	//Per stdin. Restituisce true se l'utente ha inserito un valore valido
 	//fa anche il controllo che il numero inserito, una volta appurato che è un numero, rispetti le condizioni di esistenza del suo parametro
 	bool chiediInt(const std::string& prompt, const std::string& nome, int& out,
 				   int minEscluso, std::string& errore)
@@ -150,6 +150,7 @@ namespace
 				std::cout << prompt;
 				if (!leggiRiga(riga, nome, errore))
 					return false;
+				
 				if (riga == "q" || riga == "Q")//'q'/'Q' è un carattere sentinella che l'utente deve inserire per finire.
 				{	errore.clear();//svuoto errore così il main capisce che l'utente ha scelto di uscire
 					return false;
@@ -158,7 +159,7 @@ namespace
 				if (!parseInt(riga, out, errore, nome))
 				{	std::cerr << errore << " Riprova (o scrivi 'q' per uscire).\n";
 				}
-				else if (out <=  minEscluso)
+				else if (out <=  minEscluso) //controllo di condizioni di esistenza del parametro 
 				{	std::cerr << "Errore: '" << nome << "' deve essere > " << minEscluso
 							  << ". Riprova (o scrivi 'q' per uscire).\n";
 				}
@@ -168,6 +169,9 @@ namespace
 			}
 		return true;
 	}	
+	/*N.B.: chiediInt(...), al contrario di chiediDouble(...), non ha bisogno del parametro bool haMin perché viene usato solo per
+			controllare la validità del passo e quindi fare sempre e solo il controllo maxAggiornamenti > 0
+	*/
 }	
 
 //legge e valida i parametri da stdin o da riga di comando salvandoli in cfg; restituisce true se sono validi, false altrimenti (aggiornando la stringa errore)
@@ -188,13 +192,14 @@ bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 		
 		//controllo l'espressione
 		bool continua = true;
-		while(continua)
+		while(continua) //il ciclo continua finché non viene inserito un input valido
 		{
 			std::cout << "Inserisci l'espressione: ";
 			if(!leggiRiga(riga, "espressione", errore))
 				return false;
-			if (riga == "q" || riga == "Q")
-			{	errore.clear();
+			
+			if (riga == "q" || riga == "Q")//'q'/'Q' è un carattere sentinella che l'utente deve inserire per finire.
+			{	errore.clear();//svuoto errore così il main capisce che l'utente ha scelto di uscire
 				return false;
 			}
 			else if(stringaVuota(riga))
