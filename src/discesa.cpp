@@ -108,13 +108,13 @@ RisultatoDiscesa eseguiDiscesa(const Funzione& f, const Config& cfg, double h) {
     if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z) ||
         !grad.valid || !std::isfinite(norm)) {
         ris.esito = EsitoDiscesa::ErroreValutazione;
-        std::cout << "Terminato: l'algoritmo e uscito dal dominio o e andato in divergenza (overflow/NaN).\n";
+        std::cout << "Terminato: l'algoritmo è uscito dal dominio o è andato in divergenza (overflow/NaN).\n";
     } else if (norm < cfg.soglia) {
         ris.esito = EsitoDiscesa::SogliaRaggiunta;
-        std::cout << "Terminato: la norma del gradiente e inferiore alla soglia T = " << cfg.soglia << ".\n";
+        std::cout << "Terminato: la norma del gradiente è inferiore alla soglia T = " << cfg.soglia << ".\n";
     } else {
         ris.esito = EsitoDiscesa::MaxAggiornamenti;
-        std::cout << "Terminato: e stato raggiunto il numero massimo di aggiornamenti N = "
+        std::cout << "Terminato: è stato raggiunto il numero massimo di aggiornamenti N = "
                   << cfg.maxAggiornamenti << ".\n";
     }
 

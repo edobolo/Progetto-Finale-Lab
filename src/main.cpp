@@ -14,6 +14,21 @@
 #include "funzione.h"
 #include "discesa.h"
 
+
+void stampaTitolo(const std::string& titolo, std::size_t larghezza = 65)
+{
+    const std::string testo = " " + titolo + " ";
+    if (testo.size() >= larghezza)
+    {   std::cout << '\n' << testo << '\n';
+        return;
+    }
+    
+    const std::size_t sx = (larghezza - testo.size())/2;
+    const std::size_t dx = larghezza -testo.size() - sx;
+    
+    std::cout << '\n' << std::string(sx, '=') << testo << std::string(dx, '=') << '\n';
+}
+
 int main(int argc, char* argv[])
 {
 	Config cfg{};
@@ -45,9 +60,8 @@ int main(int argc, char* argv[])
 	}
 	
 	//stampa dei parametri inseriti una volta validati
-		std::cout 
-		        << "\nParametri validi:\n"
-	            << " espressione: " << cfg.espressione << '\n'
+	stampaTitolo("Parametri validi");	 
+	std::cout   << " espressione: " << cfg.espressione << '\n'
 				<< " punto iniziale: (" << cfg.puntoIniziale.x << ", " << cfg.puntoIniziale.y << ")\n"
 				<< " passo: " << cfg.passo << '\n'
 				<< " soglia: " << cfg.soglia << '\n'
@@ -69,6 +83,7 @@ int main(int argc, char* argv[])
 	}
 	
 	//algoritmo di discesa del gradiente
+	stampaTitolo("Discesa del gradiente");
 	RisultatoDiscesa ris = eseguiDiscesa(f, cfg); //il metodo stampa anche l'algortimo di discesa del gradiente.
 	
     //stampa interfaccia grafica
@@ -81,12 +96,19 @@ int main(int argc, char* argv[])
 
     try
     {
+        stampaTitolo("Riepilogo superficie (Mesh)");
         Mesh mesh(cfg.dominio, Nx, Ny, func);
         std::cout << "Triangoli generati: " << mesh.getTriangles().size() << "\n";
         std::cout << "zMin reale: " << mesh.getRealzMin() << "\n";
         std::cout << "zMax reale: " << mesh.getRealzMax() << "\n";
        
-
+        std::cout << '\n';
+        
+        stampaTitolo("Interfaccia grafica");
+        std::cout << "Comandi da usare: \n 'I' --> zoom in;\n 'O' --> zoom out;\n Frecce --> ruota la vista \n Chiudi la finestra grafica per terminare il programma\n";
+        std::cout << "Premi Invio per aprire la finestra grafica.\n\n";
+        std::cin.get();
+        
         Render r(mesh, cfg.dominio, ris.traiettoria);
         r.run();
     }
@@ -98,35 +120,3 @@ int main(int argc, char* argv[])
 	
 	return 0;
 }
-
-
-
-/*test minimo di funzionamento
-	
-	//funzione di prova è z = sqrt(x^2 + y^2) con dominio D = [-3,3]x[-3,3]
-    Domain d = {-3.0, 3.0, -3.0, 3.0};
-    const int Nx = 101; //punti campionati lungo gli assi x e y
-    const int Ny = 101;
-
-    std::function<double(double, double)> func = [](double x, double y) {
-        return std::sqrt(x * x + y * y);
-    };
-
-    try
-    {
-        Mesh mesh(d, Nx, Ny, func);
-        std::cout << "Triangoli generati: " << mesh.getTriangles().size() << "\n";
-        std::cout << "zMin reale: " << mesh.getRealzMin() << "\n";
-        std::cout << "zMax reale: " << mesh.getRealzMax() << "\n";
-        
-        std::vector<Vertex> v;
-
-        Render r(mesh, d, v);
-        r.run();
-    }
-    catch (const std::exception& e)
-    {
-        std::cerr << "Errore: " << e.what() << '\n';
-        return 1;
-    }
-	*/
