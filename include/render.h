@@ -1,6 +1,9 @@
-// Autore: Edoardo Bolognini
-// Classe render che si occupa della componente
-// grafica OpenGL. 
+/* Autore: Edoardo Bolognini
+ * File: render.h
+ * Dichiarazione della classe Render. Definisce l'interfaccia grafica
+ * basata su GLFW e pipeline fissa per disegnare superficie, griglia,
+ * assi cartesiani, traiettoria e camera interattiva.
+*/
 
 #ifndef RENDER_H
 #define RENDER_H
@@ -10,7 +13,7 @@
 
 class Render {
     public:
-        Render(const Mesh& mesh, Domain d, std::vector<Vertex> v);
+        Render(const Mesh& mesh, Domain d, std::vector<Vertex> v1);
         void run();
 
     private:
@@ -36,6 +39,7 @@ class Render {
         bool fromBelow = false;
         bool showTrajectory = true;
         bool tWasPressed = false;
+        bool isOutside = false;
         const double kDegToRad = 3.14159265358979323846 / 180.0;
         const std::vector<Vertex>& v {};
         GLFWwindow* window = nullptr;
@@ -62,7 +66,7 @@ class Render {
         void drawSurface();
         
         //disegna traiettoria
-        void drawTrajectory(std::vector<Vertex> v);
+        void drawTrajectory(std::vector<Vertex>& v);
 
         //controlla e aggiorna i valori di angolo, zoom e spostamento
         //quando vengono premuti dei tasti particolari:

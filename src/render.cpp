@@ -1,4 +1,5 @@
 // Autore: Edoardo Bolognini
+// File: render.cpp
 
 #include "render.h"
 #include "mesh.h"
@@ -11,10 +12,10 @@
 #include <stdexcept>
 
 //costruttore che inizializza le variabili del dominio:while
-Render::Render(const Mesh& mesh, Domain d, std::vector<Vertex> v)
+Render::Render(const Mesh& mesh, Domain d, std::vector<Vertex> v1)
     : mesh{mesh}, xMin{d.xMin}, xMax{d.xMax}, yMin{d.yMin}, yMax{d.yMax},
     zMin{mesh.getRealzMin()}, zMax{mesh.getRealzMax()},
-    isAbove{mesh.getRealzMin() >= 0.0}, v{v} {}
+    isAbove{mesh.getRealzMin() >= 0.0}, v{v1} {}
 
     // metodo che contiene il loop che disegna la finestra
     void Render::run() {
@@ -407,7 +408,17 @@ void Render::drawTrajectory(std::vector<Vertex>& v) {
     glColor3f(0.0f, 0.0f, 0.0f);
     glBegin(GL_LINE_STRIP);
     for(int i = 0; i < v.size(); i++) {
-        glVertex3d(v[i].x, v[i].y, v[i].z);
+        double x = v[i].x;
+        double y = v[i].y;
+        double z = v[i].z;
+        if((x < xMin && x > xMax) || (y < yMin && y > yMax)) {
+            if(!isOutside) {
+                std::cout << "Disegno della traiettoria interrotto a causa dell'uscita dal dominio di rappresentazione.\nPunto: (" << x << ", " << y << ", " << z << ")" << "\n";
+                isOutside = true;
+                return;
+            }
+        }
+        glVertex3d(x, y, z);
     }
     glEnd();
 
