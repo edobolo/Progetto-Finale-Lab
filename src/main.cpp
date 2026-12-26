@@ -15,11 +15,12 @@
 #include "funzione.h"
 #include "discesa.h"
 
-const int W_PAR = std::string(" Max aggiornamenti: ").length();
-const int W_SUP = std::string(" Triangoli generati: ").length();
-const int W_GRA = std::string(" 'W A S D' ").length();
+//larghezze delle prime colonne delle varie tabelle (le colonne devono essere larghe quanto la stringa più lunga)
+const int W_PAR = std::string(" Max aggiornamenti: ").length(); //tabella "Paraametri validi"
+const int W_SUP = std::string(" Triangoli generati: ").length();//tabella "Riepilogo superificie"
+const int W_GRA = std::string(" 'W A S D' ").length();		    //tabella "Interfaccia grafica"
 
-
+//stampa una riga di lunghezza fissa con il titolo al centro e riempita da '=' ai lati
 void stampaTitolo(const std::string& titolo, std::size_t larghezza = 70)
 {
     const std::string testo = " " + titolo + " ";
@@ -78,13 +79,13 @@ int main(int argc, char* argv[])
 
 	//creazione di Funzione f e controllo di validità
 	Funzione f;
-	if(!f.impostaEspressione(cfg.espressione))
+	if (!f.impostaEspressione(cfg.espressione))
 	{	std::cerr << f.ultimoErrore() << '\n';
 		return 1;
 	}
 	
 	//controllo del valore che assume la funzione nel punto iniziale
-	if(!std::isfinite(f.valuta(cfg.puntoIniziale.x, cfg.puntoIniziale.y)))
+	if (!std::isfinite(f.valuta(cfg.puntoIniziale.x, cfg.puntoIniziale.y)))
     {	std::cerr << "Errore: la funzione è non definita/non finita nel punto iniziale.\n";
 		return 1;
 	}
@@ -109,8 +110,8 @@ int main(int argc, char* argv[])
         Mesh mesh(cfg.dominio, Nx, Ny, func);
 		std::cout << std::left
                   << std::setw(W_SUP) << " Triangoli generati: " << mesh.getTriangles().size() << "\n"
-                  << std::setw(W_SUP) << " zMin reale: " << mesh.getRealzMin() << "\n"
-                  << std::setw(W_SUP) << " zMax reale: " << mesh.getRealzMax() << "\n";
+                  << std::setw(W_SUP) << " zMin reale: "         << mesh.getRealzMin() << "\n"
+                  << std::setw(W_SUP) << " zMax reale: "         << mesh.getRealzMax() << "\n";
        
         std::cout << '\n';
         
@@ -119,11 +120,11 @@ int main(int argc, char* argv[])
 		std::cout << "Comandi da usare: \n"
 				  << std::left
 		          << std::setw(W_GRA) << " 'W A S D' " << "--> ruota visuale;\n"
-		          << std::setw(W_GRA) << " 'I'" << "--> zoom in;\n"
-		          << std::setw(W_GRA) << " 'O'" << "--> zoom out;\n"
-		          << std::setw(W_GRA) << " Frecce" << "--> trasla la vista; \n"
-		          << std::setw(W_GRA) << " 'T'" << "--> mostra/toglie la traiettoria;\n"
-		          << std::setw(W_GRA) << " 'R'" << "--> ripristina la visuale;\n"
+		          << std::setw(W_GRA) << " 'I'"        << "--> zoom in;\n"
+		          << std::setw(W_GRA) << " 'O'"        << "--> zoom out;\n"
+		          << std::setw(W_GRA) << " Frecce"     << "--> trasla la vista; \n"
+		          << std::setw(W_GRA) << " 'T'"        << "--> mostra/toglie la traiettoria;\n"
+		          << std::setw(W_GRA) << " 'R'"        << "--> ripristina la visuale;\n"
 		          << " Chiudi la finestra grafica per terminare il programma\n";
         std::cout << "\nPremi Invio per aprire la finestra grafica.\n\n";
         std::cin.get();
