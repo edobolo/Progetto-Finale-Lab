@@ -77,7 +77,9 @@ void Render::drawFrame(int width, int height) {
     fromBelow = std::cos(angleX * kDegToRad) < 0.0;
 
     //disegna griglia a z = 0
+    glDepthMask(GL_FALSE);
     drawGridBox();
+    glDepthMask(GL_TRUE);
 
     //disegno il grafico della funzione f(x,y)
     drawSurface();
@@ -209,19 +211,15 @@ void Render::drawAxes() {
 }
 
 void Render::drawGridBox() {
-    const double zGrid = -0.002;
-
     //quando la funzione ha z>0 disegno il pavimento di colore grigio/trasparente
     if (isAbove && !fromBelow) {
-        glDepthMask(GL_FALSE);
         glColor3f(0.95f, 0.95f, 0.96f);
         glBegin(GL_QUADS);
-        glVertex3d(xMin, yMin, zGrid);
-        glVertex3d(xMax, yMin, zGrid);
-        glVertex3d(xMax, yMax, zGrid);
-        glVertex3d(xMin, yMax, zGrid);
+        glVertex3d(xMin, yMin, 0.0);
+        glVertex3d(xMax, yMin, 0.0);
+        glVertex3d(xMax, yMax, 0.0);
+        glVertex3d(xMin, yMax, 0.0);
         glEnd();
-        glDepthMask(GL_TRUE);
     }
 
     // griglia
@@ -231,15 +229,15 @@ void Render::drawGridBox() {
     // linee costanti in x
     for (double x = xMin; x <= xMax + 1e-9; x += XYstep) {
         if(x <= 1e-9 && x >= -1e-9) continue;
-        glVertex3d(x, yMin, zGrid);
-        glVertex3d(x, yMax, zGrid);
+        glVertex3d(x, yMin, 0.0);
+        glVertex3d(x, yMax, 0.0);
     }
 
     // linee costanti in y
     for (double y = yMin; y <= yMax + 1e-9; y += XYstep) {
         if(y <= 1e-9 && y >= -1e-9) continue;
-        glVertex3d(xMin, y, zGrid);
-        glVertex3d(xMax, y, zGrid);
+        glVertex3d(xMin, y, 0.0);
+        glVertex3d(xMax, y, 0.0);
     }
     glEnd();
 
@@ -248,17 +246,17 @@ void Render::drawGridBox() {
     glColor3f(0.15f, 0.15f, 0.15f);
     glBegin(GL_LINES);
     // Asse X (in basso davanti)
-    glVertex3d(xMin, yMin, zGrid);
-    glVertex3d(xMax, yMin, zGrid);
+    glVertex3d(xMin, yMin, 0.0);
+    glVertex3d(xMax, yMin, 0.0);
     // Asse Y (a destra in basso)
-    glVertex3d(xMax, yMin, zGrid);
-    glVertex3d(xMax, yMax, zGrid);
+    glVertex3d(xMax, yMin, 0.0);
+    glVertex3d(xMax, yMax, 0.0);
     // Asse X (in basso dietro)
-    glVertex3d(xMin, yMax, zGrid);
-    glVertex3d(xMax, yMax, zGrid);
+    glVertex3d(xMin, yMax, 0.0);
+    glVertex3d(xMax, yMax, 0.0);
     // Asse Y (a sinistra in basso)
-    glVertex3d(xMin, yMin, zGrid);
-    glVertex3d(xMin, yMax, zGrid);
+    glVertex3d(xMin, yMin, 0.0);
+    glVertex3d(xMin, yMax, 0.0);
     glEnd();
 }
 
