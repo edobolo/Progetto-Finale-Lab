@@ -140,11 +140,6 @@ void Render::setUpOpenGL(int width, int height) {
     //per ultima
     glDepthFunc(GL_LEQUAL);
 
-    glEnable(GL_LINE_SMOOTH);
-    glHint(GL_LINE_SMOOTH_HINT, GL_NICEST);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
     // Impostiamo il colore usato da glClear per cancellare il fotogramma.
     glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
 }
@@ -215,55 +210,48 @@ void Render::drawAxes() {
 }
 
 void Render::drawGridBox() {
-    //quando la funzione ha z>0 disegno il pavimento di colore grigio/trasparente
-    /*
-    if(isAbove && !fromBelow) {
-        glDisable(GL_DEPTH_TEST);
+    const double zFloor = -0.005;
+    const double zGrid  = -0.002;
+    //pavimento grigio
+    if (isAbove && !fromBelow) {
+        glDepthMask(GL_FALSE);
         glColor3f(0.95f, 0.95f, 0.96f);
         glBegin(GL_QUADS);
-        glVertex3d(xMin, yMin, -0.005);
-        glVertex3d(xMax, yMin, -0.005);
-        glVertex3d(xMax, yMax, -0.005);
-        glVertex3d(xMin, yMax, -0.005);
+        glVertex3d(xMin, yMin, zFloor);
+        glVertex3d(xMax, yMin, zFloor);
+        glVertex3d(xMax, yMax, zFloor);
+        glVertex3d(xMin, yMax, zFloor);
         glEnd();
-        glEnable(GL_DEPTH_TEST);
-    }*/
+        glDepthMask(GL_TRUE);
+    }
 
-    // griglia
     glLineWidth(1.0f);
     glColor3f(0.78f, 0.78f, 0.80f);
     glBegin(GL_LINES);
-    // linee costanti in x
     for (double x = xMin; x <= xMax + 1e-9; x += XYstep) {
-        if(x <= 1e-9 && x >= -1e-9) continue;
-        glVertex3d(x, yMin, 0.0);
-        glVertex3d(x, yMax, 0.0);
+        if (x <= 1e-9 && x >= -1e-9) continue;
+        glVertex3d(x, yMin, zGrid);
+        glVertex3d(x, yMax, zGrid);
     }
-
-    // linee costanti in y
     for (double y = yMin; y <= yMax + 1e-9; y += XYstep) {
-        if(y <= 1e-9 && y >= -1e-9) continue;
-        glVertex3d(xMin, y, 0.0);
-        glVertex3d(xMax, y, 0.0);
+        if (y <= 1e-9 && y >= -1e-9) continue;
+        glVertex3d(xMin, y, zGrid);
+        glVertex3d(xMax, y, zGrid);
     }
     glEnd();
 
-    // bordi esterni
+    //bordi esterni a z = -0.002
     glLineWidth(1.5f);
     glColor3f(0.15f, 0.15f, 0.15f);
     glBegin(GL_LINES);
-    // Asse X (in basso davanti)
-    glVertex3d(xMin, yMin, 0.0);
-    glVertex3d(xMax, yMin, 0.0);
-    // Asse Y (a destra in basso)
-    glVertex3d(xMax, yMin, 0.0);
-    glVertex3d(xMax, yMax, 0.0);
-    // Asse X (in basso dietro)
-    glVertex3d(xMin, yMax, 0.0);
-    glVertex3d(xMax, yMax, 0.0);
-    // Asse Y (a sinistra in basso)
-    glVertex3d(xMin, yMin, 0.0);
-    glVertex3d(xMin, yMax, 0.0);
+    glVertex3d(xMin, yMin, zGrid);
+    glVertex3d(xMax, yMin, zGrid);
+    glVertex3d(xMax, yMin, zGrid);
+    glVertex3d(xMax, yMax, zGrid);
+    glVertex3d(xMin, yMax, zGrid);
+    glVertex3d(xMax, yMax, zGrid);
+    glVertex3d(xMin, yMin, zGrid);
+    glVertex3d(xMin, yMax, zGrid);
     glEnd();
 }
 
