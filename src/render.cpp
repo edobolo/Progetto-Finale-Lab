@@ -76,13 +76,8 @@ void Render::drawFrame(int width, int height) {
     //aggiorno fromBelow
     fromBelow = std::cos(angleX * kDegToRad) < 0.0;
 
-    if(!fromBelow) {
-        glDepthMask(GL_FALSE);
-        drawGridBox();
-        glDepthMask(GL_TRUE);
-    } else {
-        drawGridBox();
-    }
+    //disegna griglia a z = 0
+    drawGridBox();
 
     //disegno il grafico della funzione f(x,y)
     drawSurface();
