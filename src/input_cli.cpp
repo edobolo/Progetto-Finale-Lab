@@ -106,6 +106,7 @@ namespace
 	
 	//Per stdin. Restituisce true se l'utente ha inserito un valore valido.
 	//fa anche il controllo che il numero inserito, una volta appurato che è un numero, rispetti le condizioni di esistenza del suo parametro
+	//se restituisce false e la stringa "errore" è vuota significa che l'utente ha deciso di uscire da stdin
 	bool chiediDouble(const std::string& prompt, const std::string& nome, double& out, double minEscluso,
 					  bool haMin, std::string& errore)
 	{
@@ -138,6 +139,7 @@ namespace
 
 	//Per stdin. Restituisce true se l'utente ha inserito un valore valido
 	//fa anche il controllo che il numero inserito, una volta appurato che è un numero, rispetti le condizioni di esistenza del suo parametro
+	//se restituisce false e la stringa "errore" è vuota significa che l'utente ha deciso di uscire da stdin
 	bool chiediInt(const std::string& prompt, const std::string& nome, int& out,
 				   int minEscluso, std::string& errore)
 	{	
@@ -175,6 +177,7 @@ namespace
 }	
 
 //legge e valida i parametri da stdin o da riga di comando salvandoli in cfg; restituisce true se sono validi, false altrimenti (aggiornando la stringa errore)
+//se restituisce false e la stringa "errore" è vuota significa che l'utente ha deciso di uscire da stdin
 bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 {
     /*CONTROLLO DI int argc

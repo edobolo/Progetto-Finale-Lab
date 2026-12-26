@@ -5,17 +5,20 @@
 #include <functional>
 #include <iostream>
 #include <vector>
+#include <string>
 
 #include "mesh.h"
 #include "render.h"
 #include "tipi.h"
 #include "input_cli.h"
+#include "funzione.h"
 
 int main(int argc, char* argv[])
 {
 	Config cfg{};
 	std::string errore;
 	
+	//controllo che l'input sia stato bene inserito
 	if (!leggiInput(argc, argv, cfg, errore))
 	{
 		if (errore.empty())
@@ -28,6 +31,20 @@ int main(int argc, char* argv[])
 		return 1;
 	}
 	
+	//verifica che punto iniziale appartenga al dominio della funzione
+	bool puntoInDominio = cfg.puntoIniziale.x >= cfg.dominio.xMin && cfg.puntoIniziale.x <= cfg.dominio.xMax &&
+					      cfg.puntoIniziale.y >= cfg.dominio.yMin && cfg.puntoIniziale.y <= cfg.dominio.yMax;  
+	
+	if (!puntoInDominio)//se punto iniziale non appartiene al dominio stampa un errore e l'esecuzione finisce.
+	{	std::cerr << "Errore: il punto inziale ("
+				  << cfg.puntoInziale.x << ", " << cfg.puntoInziale.yMax
+			      << ") è fuori dal dominio ["
+			      << cfg.dominio.xMin << ", " << cfg.dominio.xMax << "] x ["
+			      << cfg.dominio.xMin << ", " << cfg.dominio.xMax << "].\n"	
+				  << "Riprova con un'altra esecuzione!";
+
+		return 1;		  
+	}
 	//stampa per testare input_cli
 		std::cout 
 		        << "\nParametri validi:\n"
@@ -39,7 +56,14 @@ int main(int argc, char* argv[])
 				<< " dominio x: [" << cfg.dominio.xMin << ", " << cfg.dominio.xMax << "]\n"
 				<< " dominio y: [" << cfg.dominio.yMin << ", " << cfg.dominio.yMax << "]\n";
 
-	//test minimo di funzionamento
+	
+    
+    return 0;
+}
+
+
+
+/*test minimo di funzionamento
 	
 	//funzione di prova è z = sqrt(x^2 + y^2) con dominio D = [-3,3]x[-3,3]
     Domain d = {-3.0, 3.0, -3.0, 3.0};
@@ -67,6 +91,4 @@ int main(int argc, char* argv[])
         std::cerr << "Errore: " << e.what() << '\n';
         return 1;
     }
-    
-    return 0;
-}
+	*/
