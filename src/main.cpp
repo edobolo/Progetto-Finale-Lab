@@ -35,15 +35,12 @@ int main(int argc, char* argv[])
 	bool puntoInDominio = cfg.puntoIniziale.x >= cfg.dominio.xMin && cfg.puntoIniziale.x <= cfg.dominio.xMax &&
 					      cfg.puntoIniziale.y >= cfg.dominio.yMin && cfg.puntoIniziale.y <= cfg.dominio.yMax;  
 	
-	if (!puntoInDominio)//se punto iniziale non appartiene al dominio stampa un errore e l'esecuzione finisce.
-	{	std::cerr << "Errore: il punto inziale ("
-				  << cfg.puntoInziale.x << ", " << cfg.puntoInziale.yMax
+	if (!puntoInDominio)//se punto iniziale non appartiene al dominio lo comunica all'utente
+	{	std::cerr << "Warning: il punto iniziale ("
+				  << cfg.puntoIniziale.x << ", " << cfg.puntoIniziale.y
 			      << ") è fuori dal dominio ["
 			      << cfg.dominio.xMin << ", " << cfg.dominio.xMax << "] x ["
-			      << cfg.dominio.xMin << ", " << cfg.dominio.xMax << "].\n"	
-				  << "Riprova con un'altra esecuzione!";
-
-		return 1;		  
+			      << cfg.dominio.yMin << ", " << cfg.dominio.yMax << "].\n";
 	}
 	
 	//stampa per testare input_cli
@@ -60,12 +57,12 @@ int main(int argc, char* argv[])
 	//creazione di Funzione f e controllo di validità
 	Funzione f;
 	if(!f.impostaEspressione(cfg.espressione))
-	{	std::cerr << f.ultimoerrore();
+	{	std::cerr << f.ultimoErrore() << '\n';
 		return 1;
 	}
 	
 	if(!std::isfinite(f.valuta(cfg.puntoIniziale.x, cfg.puntoIniziale.y)))
-    {	std::cerr << "Errore nell'espressione: " << f.ultimoErrore() << '\n\';
+    {	std::cerr << "Errore: la funzione è non definita/non finita nel punto iniziale.\n";
 		return 1;
 	}
     return 0;
