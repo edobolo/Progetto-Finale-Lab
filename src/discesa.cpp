@@ -16,7 +16,7 @@ const int W_X = 14;
 const int W_Y = 14;
 const int W_F = 16;
 const int W_NORM = 16;
-const int LARGHEZZA_TABELLA = W_K + W_X + W_Y + W_F + W_NORM;
+const int LARGHEZZA_TABELLA = W_K + W_X + W_Y + W_F + W_NORM + 4; //+4 per gli spazi tra le colonne
 
 double calcolaNorma(const Gradiente& g) {
     if (!g.valid) {
@@ -27,20 +27,22 @@ double calcolaNorma(const Gradiente& g) {
 
 void stampaIntestazione() {
     std::cout << std::right
-              << std::setw(W_K) << "k"
-              << std::setw(W_X) << "x"
-              << std::setw(W_Y) << "y"
-              << std::setw(W_F) << "f(p_k)"
+              << std::setw(W_K) << "k" << " "
+              << std::setw(W_X) << "x" << " "
+              << std::setw(W_Y) << "y" << " "
+              << std::setw(W_F) << "f(p_k)" << " "
               << std::setw(W_NORM) << "||grad_f||" << "\n"
               << std::string(LARGHEZZA_TABELLA, '-') << "\n";
 }
 
 void stampaValori(int k, double x, double y, double eval_pk, double norm) {
-    std::cout << std::right << std::fixed << std::setprecision(6)
-              << std::setw(W_K) << k
-              << std::setw(W_X) << x
-              << std::setw(W_Y) << y
-              << std::setw(W_F) << eval_pk
+    // std::defaultfloat usa formato normale per numeri normali
+    // e passa da solo alla notazione scientifica per numeri molto grandi/piccoli
+	std::cout << std::right << std::defaultfloat << std::setprecision(6)
+              << std::setw(W_K) << k << " "
+              << std::setw(W_X) << x << " "
+              << std::setw(W_Y) << y << " "
+              << std::setw(W_F) << eval_pk << " "
               << std::setw(W_NORM) << norm << "\n";
 }
 
