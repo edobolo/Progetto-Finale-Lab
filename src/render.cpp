@@ -1,3 +1,5 @@
+// Autore: Edoardo Bolognini
+
 #include "render.h"
 #include "mesh.h"
 #include "tipi.h"
@@ -19,7 +21,9 @@ Render::Render(const Mesh& mesh, Domain d)
         setUpOpenGL(900, 700);
         double lastTime = glfwGetTime();
 
+        //ciclo che tiene in vita la finestra finchè non viene chiusa
         while (!glfwWindowShouldClose(window)) {
+            //calcolo la differenza di tempo passato tra un frame e l'altro
             const double currentTime = glfwGetTime();
             const double deltaTime = currentTime - lastTime;
             lastTime = currentTime;
@@ -38,6 +42,7 @@ Render::Render(const Mesh& mesh, Domain d)
             }
 
             processInput(deltaTime);
+            //disegno il frame
             drawFrame(width, height);
 
             glfwSwapBuffers(window);

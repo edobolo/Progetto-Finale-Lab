@@ -1,3 +1,7 @@
+// Autore: Edoardo Bolognini
+// Classe render che si occupa della componente
+// grafica OpenGL. 
+
 #ifndef RENDER_H
 #define RENDER_H
 
@@ -31,22 +35,27 @@ class Render {
 
         //disegna gli assi e le sue componenti
         void drawAxes();
+
         //disegna il frame che viene aggiornato di volta in volta
         void drawFrame(int width, int height);
         //imposta la finestra con OpenGL
+        //
         void setUpOpenGL(int width, int height);
         //disegno la griglia alla base
         void drawGridBox();
+
         //disegna le lettere del sistema di riferimento XYZ
         void drawLetters();
+
         //disegna il grafico della funzione
         void drawSurface();
+
         //controlla e aggiorna i valori di angolo, zoom e spostamento
         //quando vengono premuti dei tasti particolari:
         //WASD: per ruotare attorno agli assi X e Z
         //Le frecce: per spostarsi lungo l'asse X e Y
         //I: per fare Zoom In
-        //O: per fare Zooom Out
+        //O: per fare Zoom Out
         //R: per ripristinare alla visuale predefinita
         void processInput(double deltaTime);
 };
