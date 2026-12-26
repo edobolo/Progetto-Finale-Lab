@@ -399,43 +399,51 @@ void Render::drawSurface() {
 
 //disegno il percorso che il descent gradient eseguito
 void Render::drawTrajectory(const std::vector<Vertex>& v) {
-    if(v.empty()) return;
+    if (v.empty()) return;
 
     const double zOffset = 0.03;
+    int lastDrawn = -1;
 
     //disegno il percorso con l'unione dei punti
     glLineWidth(3.0f);
     glColor3f(0.0f, 0.0f, 0.0f);
     glBegin(GL_LINE_STRIP);
-    for(int i = 0; i < v.size(); i++) {
+    for (std::size_t i = 0; i < v.size(); i++) {
         double x = v[i].x;
         double y = v[i].y;
         double z = v[i].z;
-        if((x < xMin || x > xMax) || (y < yMin || y > yMax)) {
-            if(!isOutside) {
-                std::cout << "Disegno della traiettoria interrotto a causa dell'uscita dal dominio di rappresentazione.\nPunto: (" << x << ", " << y << ", " << z << ")" << "\n";
+
+        //interrompo appena x o y escono dal dominio di visualizzazione
+        if (x < xMin || x > xMax || y < yMin || y > yMax) {
+            if (!isOutside) {
+                std::cout << "Disegno della traiettoria interrotto a causa "
+                             "dell'uscita dal dominio di rappresentazione.\n"
+                             "Punto: (" << x << ", " << y << ", " << z << ")\n";
                 isOutside = true;
             }
             break;
         }
+
         glVertex3d(x, y, z);
+        lastDrawn = static_cast<int>(i);
     }
     glEnd();
 
-    //disegno i due punti di inizio e fine del percorso
-    glPointSize(20.0f);
-    //utilizzato per rendere i punti dei cerchi
-    //anzichè dei quadrati
-    glEnable(GL_POINT_SMOOTH);
-    glBegin(GL_POINTS);
-    glColor3f(0.0f, 1.0f, 0.0);
-    glVertex3d(v[0].x, v[0].y, v[0].z + zOffset);
-    glColor3f(1.0f, 1.0f, 0.0f);
-    glVertex3d(v[v.size() - 1].x, v[v.size() - 1].y, v[v.size() - 1].z + zOffset);
-    glEnd();
-    glDisable(GL_POINT_SMOOTH);
+    //disegno partenza (verde) e ultimo punto visibile (giallo)
+    //solo se almeno un punto rientra nel dominio
+    if (lastDrawn >= 0) {
+        glPointSize(20.0f);
+        glEnable(GL_POINT_SMOOTH);
+        glBegin(GL_POINTS);
+        glColor3f(0.0f, 1.0f, 0.0f);
+        glVertex3d(v[0].x, v[0].y, v[0].z + zOffset);
+        glColor3f(1.0f, 1.0f, 0.0f);
+        glVertex3d(v[lastDrawn].x, v[lastDrawn].y, v[lastDrawn].z + zOffset);
+        glEnd();
+        glDisable(GL_POINT_SMOOTH);
+    }
 
-    //ripristino i valori a come erano prima
+    // Ripristino lo stato OpenGL
     glLineWidth(1.0f);
     glPointSize(1.0f);
 }
