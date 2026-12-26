@@ -4,6 +4,7 @@
 #include <exception>
 #include <functional>
 #include <iostream>
+#include <vector>
 
 #include "mesh.h"
 #include "render.h"
@@ -37,11 +38,11 @@ int main(int argc, char* argv[])
 				<< " maxAggiornamenti: " << cfg.maxAggiornamenti << '\n'
 				<< " dominio x: [" << cfg.dominio.xMin << ", " << cfg.dominio.xMax << "]\n"
 				<< " dominio y: [" << cfg.dominio.yMin << ", " << cfg.dominio.yMax << "]\n";
-	/*
+
 	//test minimo di funzionamento
 	
-	//funzione di prova è z = sqrt(x^2 + y^2) con dominio D = [-6,6]x[6,6]
-    Domain d = {-6.0, 6.0, -6.0, 6.0};
+	//funzione di prova è z = sqrt(x^2 + y^2) con dominio D = [-3,3]x[-3,3]
+    Domain d = {-3.0, 3.0, -3.0, 3.0};
     const int Nx = 101; //punti campionati lungo gli assi x e y
     const int Ny = 101;
 
@@ -55,8 +56,10 @@ int main(int argc, char* argv[])
         std::cout << "Triangoli generati: " << mesh.getTriangles().size() << "\n";
         std::cout << "zMin reale: " << mesh.getRealzMin() << "\n";
         std::cout << "zMax reale: " << mesh.getRealzMax() << "\n";
+        
+        std::vector<Vertex> v;
 
-        Render r(mesh, d);
+        Render r(mesh, d, v);
         r.run();
     }
     catch (const std::exception& e)
@@ -64,6 +67,6 @@ int main(int argc, char* argv[])
         std::cerr << "Errore: " << e.what() << '\n';
         return 1;
     }
-	*/
+    
     return 0;
 }
