@@ -45,6 +45,7 @@ int main(int argc, char* argv[])
 
 		return 1;		  
 	}
+	
 	//stampa per testare input_cli
 		std::cout 
 		        << "\nParametri validi:\n"
@@ -56,8 +57,17 @@ int main(int argc, char* argv[])
 				<< " dominio x: [" << cfg.dominio.xMin << ", " << cfg.dominio.xMax << "]\n"
 				<< " dominio y: [" << cfg.dominio.yMin << ", " << cfg.dominio.yMax << "]\n";
 
+	//creazione di Funzione f e controllo di validità
+	Funzione f;
+	if(!f.impostaEspressione(cfg.espressione))
+	{	std::cerr << f.ultimoerrore();
+		return 1;
+	}
 	
-    
+	if(!std::isfinite(f.valuta(cfg.puntoIniziale.x, cfg.puntoIniziale.y)))
+    {	std::cerr << "Errore nell'espressione: " << f.ultimoErrore() << '\n\';
+		return 1;
+	}
     return 0;
 }
 
