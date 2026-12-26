@@ -13,7 +13,7 @@
 
 class Render {
     public:
-        Render(const Mesh& mesh, Domain d, std::vector<Vertex> v1);
+        Render(const Mesh& mesh, Domain d, const std::vector<Vertex>& v1);
         void run();
 
     private:
@@ -66,7 +66,7 @@ class Render {
         void drawSurface();
         
         //disegna traiettoria
-        void drawTrajectory(std::vector<Vertex>& v);
+        void drawTrajectory(const std::vector<Vertex>& v);
 
         //controlla e aggiorna i valori di angolo, zoom e spostamento
         //quando vengono premuti dei tasti particolari:

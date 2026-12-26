@@ -12,7 +12,7 @@
 #include <stdexcept>
 
 //costruttore che inizializza le variabili del dominio:while
-Render::Render(const Mesh& mesh, Domain d, std::vector<Vertex> v1)
+Render::Render(const Mesh& mesh, Domain d, const std::vector<Vertex>& v1)
     : mesh{mesh}, xMin{d.xMin}, xMax{d.xMax}, yMin{d.yMin}, yMax{d.yMax},
     zMin{mesh.getRealzMin()}, zMax{mesh.getRealzMax()},
     isAbove{mesh.getRealzMin() >= 0.0}, v{v1} {}
@@ -398,7 +398,7 @@ void Render::drawSurface() {
 }
 
 //disegno il percorso che il descent gradient eseguito
-void Render::drawTrajectory(std::vector<Vertex>& v) {
+void Render::drawTrajectory(const std::vector<Vertex>& v) {
     if(v.empty()) return;
 
     const double zOffset = 0.03;
@@ -411,12 +411,12 @@ void Render::drawTrajectory(std::vector<Vertex>& v) {
         double x = v[i].x;
         double y = v[i].y;
         double z = v[i].z;
-        if((x < xMin && x > xMax) || (y < yMin && y > yMax)) {
+        if((x < xMin || x > xMax) || (y < yMin || y > yMax)) {
             if(!isOutside) {
                 std::cout << "Disegno della traiettoria interrotto a causa dell'uscita dal dominio di rappresentazione.\nPunto: (" << x << ", " << y << ", " << z << ")" << "\n";
                 isOutside = true;
-                return;
             }
+            break;
         }
         glVertex3d(x, y, z);
     }
