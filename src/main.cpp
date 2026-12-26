@@ -16,8 +16,8 @@
 #include "discesa.h"
 
 //larghezze delle prime colonne delle varie tabelle (le colonne devono essere larghe quanto la stringa più lunga)
-const int W_PAR = std::string(" Max aggiornamenti: ").length(); //tabella "Paraametri validi"
-const int W_SUP = std::string(" Triangoli generati: ").length();//tabella "Riepilogo superificie"
+const int W_PAR = std::string(" Max aggiornamenti: ").length(); //tabella "Parametri validi"
+const int W_SUP = std::string(" Triangoli generati: ").length();//tabella "Riepilogo superficie"
 const int W_GRA = std::string(" 'W A S D' ").length();		    //tabella "Interfaccia grafica"
 
 //stampa una riga di lunghezza fissa con il titolo al centro e riempita da '=' ai lati
@@ -40,7 +40,7 @@ int main(int argc, char* argv[])
 	Config cfg{};
 	std::string errore;
 	
-	//controllo che l'input sia stato bene inserito
+	//controllo che l'input sia stato inserito correttamente
 	if (!leggiInput(argc, argv, cfg, errore))
 	{
 		if (errore.empty())
@@ -53,7 +53,7 @@ int main(int argc, char* argv[])
 		return 1;
 	}
 	
-	//verifica che punto iniziale appartenga al dominio della funzione
+	//verifica che punto iniziale appartenga al dominio scelto dall'utente
 	bool puntoInDominio = cfg.puntoIniziale.x >= cfg.dominio.xMin && cfg.puntoIniziale.x <= cfg.dominio.xMax &&
 					      cfg.puntoIniziale.y >= cfg.dominio.yMin && cfg.puntoIniziale.y <= cfg.dominio.yMax;  
 	
@@ -90,9 +90,9 @@ int main(int argc, char* argv[])
 		return 1;
 	}
 	
-	//algoritmo di discesa del gradiente
+	//======================== Discesa del gradiente =======================
 	stampaTitolo("Discesa del gradiente");
-	RisultatoDiscesa ris = eseguiDiscesa(f, cfg); //il metodo stampa anche l'algortimo di discesa del gradiente.
+	RisultatoDiscesa ris = eseguiDiscesa(f, cfg); //la funzione stampa anche la tabella e lo stato finale della discesa
 	
     //stampa interfaccia grafica
     const int Nx = 101; //punti campionati lungo gli assi x e y
