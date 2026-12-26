@@ -98,9 +98,9 @@ int main(int argc, char* argv[])
     {
         stampaTitolo("Riepilogo superficie (Mesh)");
         Mesh mesh(cfg.dominio, Nx, Ny, func);
-        std::cout << "Triangoli generati: " << mesh.getTriangles().size() << "\n";
-        std::cout << "zMin reale: " << mesh.getRealzMin() << "\n";
-        std::cout << "zMax reale: " << mesh.getRealzMax() << "\n";
+        std::cout << " Triangoli generati: " << mesh.getTriangles().size() << "\n";
+        std::cout << " zMin reale: " << mesh.getRealzMin() << "\n";
+        std::cout << " zMax reale: " << mesh.getRealzMax() << "\n";
        
         std::cout << '\n';
         
