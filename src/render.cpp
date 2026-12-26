@@ -205,6 +205,8 @@ void Render::drawAxes() {
 }
 
 void Render::drawGridBox() {
+    const double zGrid = -0.002;
+
     //quando la funzione ha z>0 disegno il pavimento di colore grigio/trasparente
     if (isAbove && !fromBelow) {
         glDepthMask(GL_FALSE);
@@ -225,15 +227,15 @@ void Render::drawGridBox() {
     // linee costanti in x
     for (double x = xMin; x <= xMax + 1e-9; x += XYstep) {
         if(x <= 1e-9 && x >= -1e-9) continue;
-        glVertex3d(x, yMin, 0.0);
-        glVertex3d(x, yMax, 0.0);
+        glVertex3d(x, yMin, zGrid);
+        glVertex3d(x, yMax, zGrid);
     }
 
     // linee costanti in y
     for (double y = yMin; y <= yMax + 1e-9; y += XYstep) {
         if(y <= 1e-9 && y >= -1e-9) continue;
-        glVertex3d(xMin, y, 0.0);
-        glVertex3d(xMax, y, 0.0);
+        glVertex3d(xMin, y, zGrid);
+        glVertex3d(xMax, y, zGrid);
     }
     glEnd();
 
