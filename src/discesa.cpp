@@ -122,4 +122,3 @@ RisultatoDiscesa eseguiDiscesa(const Funzione& f, const Config& cfg, double h) {
 
     return ris;
 }
-
