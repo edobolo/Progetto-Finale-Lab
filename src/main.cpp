@@ -12,6 +12,7 @@
 #include "tipi.h"
 #include "input_cli.h"
 #include "funzione.h"
+#include "discesa.h"
 
 int main(int argc, char* argv[])
 {
@@ -43,7 +44,7 @@ int main(int argc, char* argv[])
 			      << cfg.dominio.yMin << ", " << cfg.dominio.yMax << "].\n";
 	}
 	
-	//stampa per testare input_cli
+	//stampa dei parametri inseriti una volta validati
 		std::cout 
 		        << "\nParametri validi:\n"
 	            << " espressione: " << cfg.espressione << '\n'
@@ -61,11 +62,42 @@ int main(int argc, char* argv[])
 		return 1;
 	}
 	
+	//controllo del valore che assume la funzione nel punto iniziale
 	if(!std::isfinite(f.valuta(cfg.puntoIniziale.x, cfg.puntoIniziale.y)))
     {	std::cerr << "Errore: la funzione è non definita/non finita nel punto iniziale.\n";
 		return 1;
 	}
-    return 0;
+	
+	//algoritmo di discesa del gradiente
+	RisultatoDiscesa ris = eseguiDiscesa(f, cfg); //il metodo stampa anche l'algortimo di discesa del gradiente.
+	
+    //stampa interfaccia grafica
+    const int Nx = 101; //punti campionati lungo gli assi x e y
+    const int Ny = 101;
+
+    std::function<double(double, double)> func = [&f](double x, double y)
+	{	return f.valuta(x,y);
+    };
+
+    try
+    {
+        Mesh mesh(cfg.dominio, Nx, Ny, func);
+        std::cout << "Triangoli generati: " << mesh.getTriangles().size() << "\n";
+        std::cout << "zMin reale: " << mesh.getRealzMin() << "\n";
+        std::cout << "zMax reale: " << mesh.getRealzMax() << "\n";
+       
+
+        Render r(mesh, cfg.dominio, ris.traiettoria);
+        r.run();
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "Errore: " << e.what() << '\n';
+        return 1;
+    }
+	
+	return 0;
+	
 }
 
 
