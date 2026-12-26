@@ -57,7 +57,7 @@ int main(int argc, char* argv[])
 					      cfg.puntoIniziale.y >= cfg.dominio.yMin && cfg.puntoIniziale.y <= cfg.dominio.yMax;  
 	
 	if (!puntoInDominio)//se punto iniziale non appartiene al dominio lo comunica all'utente
-	{	std::cerr << "Warning: il punto iniziale ("
+	{	std::cerr << "\nWarning: il punto iniziale ("
 				  << cfg.puntoIniziale.x << ", " << cfg.puntoIniziale.y
 			      << ") è fuori dal dominio ["
 			      << cfg.dominio.xMin << ", " << cfg.dominio.xMax << "] x ["
