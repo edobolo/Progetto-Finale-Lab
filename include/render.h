@@ -6,7 +6,7 @@
 
 class Render {
     public:
-        Render(const Mesh& mesh, Domain d);
+        Render(const Mesh& mesh, Domain d, std::vector<Vertex> v);
         void run();
 
     private:
@@ -21,12 +21,17 @@ class Render {
         double angleX = -55.0;
         double angleZ= -20.0;
         double rotationSpeed = 60.0;
-        double zoom = 4.5;
+        double zoom = 4.0;
         double zoomSpeed = 0.1;
         double panX = 0.0;
         double panY = 0.0;
         double panSpeed = 5.0;
+        int width = 900;
+        int height = 700;
         bool isAbove = true;
+        bool fromBelow = false;
+        const double kDegToRad = 3.14159265358979323846 / 180.0;
+        const std::vector<Vertex> v {};
         GLFWwindow* window = nullptr;
 
         //disegna gli assi e le sue componenti
@@ -39,8 +44,12 @@ class Render {
         void drawGridBox();
         //disegna le lettere del sistema di riferimento XYZ
         void drawLetters();
+        //disegna piccolo sistema di riferimento
+        void drawRefAxes(int width, int height);
         //disegna il grafico della funzione
         void drawSurface();
+        //disegna traiettoria
+        void drawTrajectory(std::vector<Vertex> v);
         //controlla e aggiorna i valori di angolo, zoom e spostamento
         //quando vengono premuti dei tasti particolari:
         //WASD: per ruotare attorno agli assi X e Z
