@@ -77,9 +77,7 @@ void Render::drawFrame(int width, int height) {
     fromBelow = std::cos(angleX * kDegToRad) < 0.0;
 
     //disegna griglia a z = 0
-    glDepthMask(GL_FALSE);
     drawGridBox();
-    glDepthMask(GL_TRUE);
 
     //disegno il grafico della funzione f(x,y)
     drawSurface();
@@ -142,6 +140,9 @@ void Render::setUpOpenGL(int width, int height) {
     //per ultima
     glDepthFunc(GL_LEQUAL);
 
+    glEnable(GL_LINE_SMOOTH);
+    glHint(GL_LINE_SMOOTH_HINT, GL_NICEST);
+
     // Impostiamo il colore usato da glClear per cancellare il fotogramma.
     glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
 }
@@ -149,7 +150,7 @@ void Render::setUpOpenGL(int width, int height) {
 void Render::drawAxes() {
     // disegno assi e tacchette di unità di misura assieme 
     // anche alle frecce che indicano il verso positivo
-    glLineWidth(2.3f);
+    glLineWidth(2.5f);
     glColor3f(0.15f, 0.15f, 0.16f);
     glBegin(GL_LINES);
     //asse X
@@ -208,18 +209,21 @@ void Render::drawAxes() {
     }
 
     glEnd();
+    glLineWidth(1.0f);
 }
 
 void Render::drawGridBox() {
     //quando la funzione ha z>0 disegno il pavimento di colore grigio/trasparente
     if (isAbove && !fromBelow) {
+        glDepthMask(GL_FALSE);
         glColor3f(0.95f, 0.95f, 0.96f);
         glBegin(GL_QUADS);
-        glVertex3d(xMin, yMin, 0.0);
-        glVertex3d(xMax, yMin, 0.0);
-        glVertex3d(xMax, yMax, 0.0);
-        glVertex3d(xMin, yMax, 0.0);
+        glVertex3d(xMin, yMin, -0.005);
+        glVertex3d(xMax, yMin, -0.005);
+        glVertex3d(xMax, yMax, -0.005);
+        glVertex3d(xMin, yMax, -0.005);
         glEnd();
+        glDepthMask(GL_TRUE);
     }
 
     // griglia
@@ -425,7 +429,7 @@ void Render::drawTrajectory(const std::vector<Vertex>& v) {
             break;
         }
 
-        glVertex3d(x, y, z);
+        glVertex3d(x, y, z + zOffset);
         lastDrawn = static_cast<int>(i);
     }
     glEnd();
