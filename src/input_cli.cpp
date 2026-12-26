@@ -170,7 +170,7 @@ namespace
 		return true;
 	}	
 	/*N.B.: chiediInt(...), al contrario di chiediDouble(...), non ha bisogno del parametro bool haMin perché viene usato solo per
-			controllare la validità di maxAggiornamenti e quindi fare sempre e solo il controllo maxAggiornamenti > 0
+			controllare la validità di maxAggiornamenti e quindi deve fare sempre e solo il controllo maxAggiornamenti > 0
 	*/
 }	
 
