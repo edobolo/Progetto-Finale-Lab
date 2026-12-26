@@ -1,4 +1,4 @@
-g/Autore: Marco Pastore
+//Autore: Marco Pastore
 
 #include <cmath>
 #include <exception>
