@@ -77,7 +77,9 @@ void Render::drawFrame(int width, int height) {
     fromBelow = std::cos(angleX * kDegToRad) < 0.0;
 
     //disegna griglia a z = 0
+    glDepthMask(GL_FALSE);
     drawGridBox();
+    glDepthMask(GL_TRUE);
 
     //disegno il grafico della funzione f(x,y)
     drawSurface();
@@ -135,6 +137,10 @@ void Render::setUpOpenGL(int width, int height) {
     // Con il test di profondità, in posizione sovrapposta rimane visibile
     // il frammento più vicino. L'effetto emerge nell'esempio della superficie.
     glEnable(GL_DEPTH_TEST);
+
+    //se due elementi sono alla stessa distanza lascia visibile quella disegnata
+    //per ultima
+    glDepthFunc(GL_LEQUAL);
 
     // Impostiamo il colore usato da glClear per cancellare il fotogramma.
     glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
