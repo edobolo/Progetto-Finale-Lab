@@ -34,8 +34,10 @@ class Render {
         int height = 700;
         bool isAbove = true;
         bool fromBelow = false;
+        bool showTrajectory = true;
+        bool tWasPressed = false;
         const double kDegToRad = 3.14159265358979323846 / 180.0;
-        const std::vector<Vertex> v {};
+        const std::vector<Vertex>& v {};
         GLFWwindow* window = nullptr;
 
         //disegna gli assi e le sue componenti
@@ -69,6 +71,7 @@ class Render {
         //I: per fare Zoom In
         //O: per fare Zoom Out
         //R: per ripristinare alla visuale predefinita
+        //T: per togliere/aggiungere la traiettoria
         void processInput(double deltaTime);
 };
 

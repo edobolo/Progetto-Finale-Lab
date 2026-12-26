@@ -85,7 +85,10 @@ void Render::drawFrame(int width, int height) {
 
     //disegno il grafico della funzione f(x,y)
     drawSurface();
-    drawTrajectory(v);
+    //disegna il percorso della discesa del gradiente
+    if(showTrajectory) {
+        drawTrajectory(v);
+    }
 
     //richiamo le funzioni che disegnano le varie componenti
     drawAxes();
@@ -192,7 +195,7 @@ void Render::drawAxes() {
     glVertex3d(0.0, 0.0, zMax + 1.0);
     glVertex3d(0.2, 0.0, zMax + 0.8);
 
-    for (double i = 1; i < zMax; i++) {
+    for (double i = 1; i <= zMax; i++) {
         glVertex3d(0.1, 0.0, i);
         glVertex3d(-0.1, 0.0, i);
 
@@ -342,7 +345,7 @@ void Render::drawRefAxes(int width, int height) {
     //rimonto le componenti principali a come erano prima
     glLineWidth(1.0f);
     glEnable(GL_DEPTH_TEST);
-    
+
     glPopMatrix();
     glMatrixMode(GL_PROJECTION);
     glPopMatrix();
@@ -359,6 +362,7 @@ void Render::drawSurface() {
 
     glBegin(GL_TRIANGLES);
     for(std::size_t i = 0; i < t.size(); i++) {
+        //salvo i valori z dei vertici del triangolo
         double z1 = t[i].a.z;
         double z2 = t[i].b.z;
         double z3 = t[i].c.z;
@@ -366,6 +370,7 @@ void Render::drawSurface() {
         //prima di fare la normalizzazione controllo se la funzione
         //è costante, altrimenti zMax - zMin darebbe 0.0
         if(isConstant) {
+            //disegno tutto con lo stesso colore
             glColor3f(0.5f, 0.5f, 0.5f);
             glVertex3d(t[i].a.x, t[i].a.y, z1);
             glVertex3d(t[i].b.x, t[i].b.y, z2);
@@ -373,6 +378,9 @@ void Render::drawSurface() {
 
         } else {
             //converto in float e tengo il valore nell'intervallo [0,1]
+            //così che più un triangolo della funzione si trova vicino alla quota
+            //minima, più il colore tenderà ad essere rosso, e viceversa tenderà 
+            //ad essere blu
             float color1 = static_cast<float>(std::max(0.0, std::min(1.0, (z1 - zMin) / range)));
             float color2 = static_cast<float>(std::max(0.0, std::min(1.0, (z2 - zMin) / range))); 
             float color3 = static_cast<float>(std::max(0.0, std::min(1.0, (z3 - zMin) / range)));
@@ -388,11 +396,13 @@ void Render::drawSurface() {
     glEnd();
 }
 
-void Render::drawTrajectory(std::vector<Vertex> v) {
+//disegno il percorso che il descent gradient eseguito
+void Render::drawTrajectory(std::vector<Vertex>& v) {
     if(v.empty()) return;
 
     const double zOffset = 0.03;
 
+    //disegno il percorso con l'unione dei punti
     glLineWidth(3.0f);
     glColor3f(0.0f, 0.0f, 0.0f);
     glBegin(GL_LINE_STRIP);
@@ -401,7 +411,10 @@ void Render::drawTrajectory(std::vector<Vertex> v) {
     }
     glEnd();
 
+    //disegno i due punti di inizio e fine del percorso
     glPointSize(20.0f);
+    //utilizzato per rendere i punti dei cerchi
+    //anzichè dei quadrati
     glEnable(GL_POINT_SMOOTH);
     glBegin(GL_POINTS);
     glColor3f(0.0f, 1.0f, 0.0);
@@ -411,6 +424,7 @@ void Render::drawTrajectory(std::vector<Vertex> v) {
     glEnd();
     glDisable(GL_POINT_SMOOTH);
 
+    //ripristino i valori a come erano prima
     glLineWidth(1.0f);
     glPointSize(1.0f);
 }
@@ -445,7 +459,16 @@ void Render::processInput(double deltaTime) {
         zoom = 4.5;
         panX = 0.0;
         panY = 0.0;
+        showTrajectory = true;
+        tWasPressed = false;
     }
+
+    // premendo T aggiungi/togli la traiettoria
+    const bool tIsPressed = glfwGetKey(window, GLFW_KEY_T) == GLFW_PRESS;
+    if(tIsPressed && !tWasPressed) {
+        showTrajectory = !showTrajectory;
+    }
+    tWasPressed = tIsPressed;
 
     // premendo I si fa uno zoom del grafico
     if (glfwGetKey(window, GLFW_KEY_I) == GLFW_PRESS) {
