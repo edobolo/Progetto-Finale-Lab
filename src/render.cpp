@@ -11,14 +11,14 @@
 #include <stdexcept>
 
 //costruttore che inizializza le variabili del dominio:while
-Render::Render(const Mesh& mesh, Domain d)
+Render::Render(const Mesh& mesh, Domain d, std::vector<Vertex> v)
     : mesh{mesh}, xMin{d.xMin}, xMax{d.xMax}, yMin{d.yMin}, yMax{d.yMax},
     zMin{mesh.getRealzMin()}, zMax{mesh.getRealzMax()},
-    isAbove{mesh.getRealzMin() >= 0.0} {}
+    isAbove{mesh.getRealzMin() >= 0.0}, v{v} {}
 
     // metodo che contiene il loop che disegna la finestra
     void Render::run() {
-        setUpOpenGL(900, 700);
+        setUpOpenGL(width, height);
         double lastTime = glfwGetTime();
 
         //ciclo che tiene in vita la finestra finchè non viene chiusa
@@ -72,16 +72,25 @@ void Render::drawFrame(int width, int height) {
     glRotated(angleX, 1.0, 0.0, 0.0);
     glRotated(angleZ, 0.0, 0.0, 1.0);
 
-    glDepthMask(GL_FALSE);
-    drawGridBox();
-    glDepthMask(GL_TRUE);
+    //aggiorno fromBelow
+    fromBelow = std::cos(angleX * kDegToRad) < 0.0;
+
+    if(!fromBelow) {
+        glDepthMask(GL_FALSE);
+        drawGridBox();
+        glDepthMask(GL_TRUE);
+    } else {
+        drawGridBox();
+    }
 
     //disegno il grafico della funzione f(x,y)
     drawSurface();
+    drawTrajectory(v);
 
     //richiamo le funzioni che disegnano le varie componenti
     drawAxes();
     drawLetters();
+    drawRefAxes(width, height);
 }
 
 // metodo che imposta le componenti di glfw3 di OpenGL
@@ -147,11 +156,11 @@ void Render::drawAxes() {
     glVertex3d(xMax, 0.0, -0.2);
 
     for (double i = 1; i < xMax; i++) {
-        glVertex3d(i, 0.07, 0.0);
-        glVertex3d(i, -0.07, 0.0);
+        glVertex3d(i, 0.1, 0.0);
+        glVertex3d(i, -0.1, 0.0);
 
-        glVertex3d(-i, 0.07, 0.0);
-        glVertex3d(-i, -0.07, 0.0);
+        glVertex3d(-i, 0.1, 0.0);
+        glVertex3d(-i, -0.1, 0.0);
     }
 
     //asse Y
@@ -163,33 +172,33 @@ void Render::drawAxes() {
     glVertex3d(0.0, yMax, -0.2);
 
     for (double i = 1; i < yMax; i++) {
-        glVertex3d(0.07, i, 0.0);
-        glVertex3d(-0.07, i, 0.0);
+        glVertex3d(0.1, i, 0.0);
+        glVertex3d(-0.1, i, 0.0);
 
-        glVertex3d(0.07, -i, 0.0);
-        glVertex3d(-0.07, -i, 0.0);
+        glVertex3d(0.1, -i, 0.0);
+        glVertex3d(-0.1, -i, 0.0);
     }
 
     //asse Z
     if (!isAbove) {
         glVertex3d(0.0, 0.0, zMin);
-        glVertex3d(0.0, 0.0, zMax);
+        glVertex3d(0.0, 0.0, zMax + 1.0);
     } else {
         glVertex3d(0.0, 0.0, 0.0);
-        glVertex3d(0.0, 0.0, zMax);
+        glVertex3d(0.0, 0.0, zMax + 1.0);
     }
-    glVertex3d(0.0, 0.0, zMax);
-    glVertex3d(-0.2, 0.0, zMax - 0.2);
-    glVertex3d(0.0, 0.0, zMax);
-    glVertex3d(0.2, 0.0, zMax - 0.2);
+    glVertex3d(0.0, 0.0, zMax + 1.0);
+    glVertex3d(-0.2, 0.0, zMax + 0.8);
+    glVertex3d(0.0, 0.0, zMax + 1.0);
+    glVertex3d(0.2, 0.0, zMax + 0.8);
 
     for (double i = 1; i < zMax; i++) {
-        glVertex3d(0.07, 0.0, i);
-        glVertex3d(-0.07, 0.0, i);
+        glVertex3d(0.1, 0.0, i);
+        glVertex3d(-0.1, 0.0, i);
 
         if (!isAbove) {
-            glVertex3d(0.07, 0.0, -i);
-            glVertex3d(-0.07, 0.0, -i);
+            glVertex3d(0.1, 0.0, -i);
+            glVertex3d(-0.1, 0.0, -i);
         }
     }
 
@@ -198,13 +207,13 @@ void Render::drawAxes() {
 
 void Render::drawGridBox() {
     //quando la funzione ha z>0 disegno il pavimento di colore grigio/trasparente
-    if (isAbove) {
+    if (isAbove && !fromBelow) {
         glColor3f(0.95f, 0.95f, 0.96f);
         glBegin(GL_QUADS);
-        glVertex3d(xMin, yMin, zMin);
-        glVertex3d(xMax, yMin, zMin);
-        glVertex3d(xMax, yMax, zMin);
-        glVertex3d(xMin, yMax, zMin);
+        glVertex3d(xMin, yMin, 0.0);
+        glVertex3d(xMax, yMin, 0.0);
+        glVertex3d(xMax, yMax, 0.0);
+        glVertex3d(xMin, yMax, 0.0);
         glEnd();
     }
 
@@ -214,14 +223,16 @@ void Render::drawGridBox() {
     glBegin(GL_LINES);
     // linee costanti in x
     for (double x = xMin; x <= xMax + 1e-9; x += XYstep) {
-        glVertex3d(x, yMin, zMin);
-        glVertex3d(x, yMax, zMin);
+        if(x <= 1e-9 && x >= -1e-9) continue;
+        glVertex3d(x, yMin, 0.0);
+        glVertex3d(x, yMax, 0.0);
     }
 
     // linee costanti in y
     for (double y = yMin; y <= yMax + 1e-9; y += XYstep) {
-        glVertex3d(xMin, y, zMin);
-        glVertex3d(xMax, y, zMin);
+        if(y <= 1e-9 && y >= -1e-9) continue;
+        glVertex3d(xMin, y, 0.0);
+        glVertex3d(xMax, y, 0.0);
     }
     glEnd();
 
@@ -230,17 +241,17 @@ void Render::drawGridBox() {
     glColor3f(0.15f, 0.15f, 0.15f);
     glBegin(GL_LINES);
     // Asse X (in basso davanti)
-    glVertex3d(xMin, yMin, zMin);
-    glVertex3d(xMax, yMin, zMin);
+    glVertex3d(xMin, yMin, 0.0);
+    glVertex3d(xMax, yMin, 0.0);
     // Asse Y (a destra in basso)
-    glVertex3d(xMax, yMin, zMin);
-    glVertex3d(xMax, yMax, zMin);
+    glVertex3d(xMax, yMin, 0.0);
+    glVertex3d(xMax, yMax, 0.0);
     // Asse X (in basso dietro)
-    glVertex3d(xMin, yMax, zMin);
-    glVertex3d(xMax, yMax, zMin);
+    glVertex3d(xMin, yMax, 0.0);
+    glVertex3d(xMax, yMax, 0.0);
     // Asse Y (a sinistra in basso)
-    glVertex3d(xMin, yMin, zMin);
-    glVertex3d(xMin, yMax, zMin);
+    glVertex3d(xMin, yMin, 0.0);
+    glVertex3d(xMin, yMax, 0.0);
     glEnd();
 }
 
@@ -264,14 +275,79 @@ void Render::drawLetters() {
     glVertex3d(-0.2, yMax + 0.4, 0.2);
 
     // disegna la Z
-    glVertex3d(-0.2, 0.0, zMax + 0.6);
-    glVertex3d(0.2, 0.0, zMax + 0.6);
-    glVertex3d(0.2, 0.0, zMax + 0.6);
-    glVertex3d(-0.2, 0.0, zMax + 0.2);
-    glVertex3d(-0.2, 0.0, zMax + 0.2);
-    glVertex3d(0.2, 0.0, zMax + 0.2);
+    glVertex3d(-0.2, 0.0, zMax + 1.6);
+    glVertex3d(0.2, 0.0, zMax + 1.6);
+    glVertex3d(0.2, 0.0, zMax + 1.6);
+    glVertex3d(-0.2, 0.0, zMax + 1.2);
+    glVertex3d(-0.2, 0.0, zMax + 1.2);
+    glVertex3d(0.2, 0.0, zMax + 1.2);
 
     glEnd();
+}
+
+//disegno un mini sistema di riferimento in alto a sinistra
+void Render::drawRefAxes(int width, int height) {
+    const int margin = 10;
+    const int size = std::min(110, std::min(width, height) / 4);
+    if(size <= 0 || height < size + margin) return;
+
+    //in alto a sinistra
+    glViewport(margin, height - size - margin, size, size);
+
+    //salvo la proieizione principale per riusarla dopo
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    glOrtho(-1.5, 1.5, -1.5, 1.5, -5.0, 5.0);
+
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+    glRotated(angleX, 1.0, 0.0, 0.0);
+    glRotated(angleZ, 0.0, 0.0, 1.0);
+
+    //disegno gli assi sopra tutto
+    glDisable(GL_DEPTH_TEST);
+    glLineWidth(2.5f);
+
+    glBegin(GL_LINES);
+    //asse X (rosso)
+    glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex3d(0.0, 0.0, 0.0);
+    glVertex3d(1.0, 0.0, 0.0);
+    glVertex3d(1.0, 0.0, 0.0);
+    glVertex3d(0.82, 0.12, 0.0);
+    glVertex3d(1.0, 0.0, 0.0);
+    glVertex3d(0.82, -0.12, 0.0);
+
+    //asse Y (verde)
+    glColor3f(0.0f, 0.75f, 0.0f);
+    glVertex3d(0.0, 0.0, 0.0);
+    glVertex3d(0.0, 1.0, 0.0);
+    glVertex3d(0.0, 1.0, 0.0);
+    glVertex3d(0.12, 0.82, 0.0);
+    glVertex3d(0.0, 1.0, 0.0);
+    glVertex3d(-0.12, 0.82, 0.0);
+
+    //asse Z (blu)
+    glColor3f(0.0f, 0.2f, 1.0f);
+    glVertex3d(0.0, 0.0, 0.0);
+    glVertex3d(0.0, 0.0, 1.0);
+    glVertex3d(0.0, 0.0, 1.0);
+    glVertex3d(0.12, 0.0, 0.82);
+    glVertex3d(0.0, 0.0, 1.0);
+    glVertex3d(-0.12, 0.0, 0.82);
+    glEnd();
+
+    //rimonto le componenti principali a come erano prima
+    glLineWidth(1.0f);
+    glEnable(GL_DEPTH_TEST);
+    
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+    glViewport(0, 0, width, height);
 }
 
 void Render::drawSurface() {
@@ -310,8 +386,33 @@ void Render::drawSurface() {
         }
     }
     glEnd();
+}
 
+void Render::drawTrajectory(std::vector<Vertex> v) {
+    if(v.empty()) return;
 
+    const double zOffset = 0.03;
+
+    glLineWidth(3.0f);
+    glColor3f(0.0f, 0.0f, 0.0f);
+    glBegin(GL_LINE_STRIP);
+    for(int i = 0; i < v.size(); i++) {
+        glVertex3d(v[i].x, v[i].y, v[i].z);
+    }
+    glEnd();
+
+    glPointSize(20.0f);
+    glEnable(GL_POINT_SMOOTH);
+    glBegin(GL_POINTS);
+    glColor3f(0.0f, 1.0f, 0.0);
+    glVertex3d(v[0].x, v[0].y, v[0].z + zOffset);
+    glColor3f(1.0f, 1.0f, 0.0f);
+    glVertex3d(v[v.size() - 1].x, v[v.size() - 1].y, v[v.size() - 1].z + zOffset);
+    glEnd();
+    glDisable(GL_POINT_SMOOTH);
+
+    glLineWidth(1.0f);
+    glPointSize(1.0f);
 }
 
 void Render::processInput(double deltaTime) {
