@@ -105,7 +105,7 @@ int main(int argc, char* argv[])
         std::cout << '\n';
         
         stampaTitolo("Interfaccia grafica");
-        std::cout << "Comandi da usare: \n 'I' --> zoom in;\n 'O' --> zoom out;\n Frecce --> ruota la vista \n Chiudi la finestra grafica per terminare il programma\n";
+        std::cout << "Comandi da usare: \n 'W A S D' --> ruota visuale; \n 'I' --> zoom in;\n 'O' --> zoom out;\n Frecce --> trasla la vista; \n 'T' --> mostra/toglie la traiettoria; \n 'R' --> ripristina la visuale; \n Chiudi la finestra grafica per terminare il programma\n";
         std::cout << "Premi Invio per aprire la finestra grafica.\n\n";
         std::cin.get();
         
