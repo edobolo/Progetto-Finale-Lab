@@ -257,6 +257,7 @@ void Render::drawGridBox() {
 
 // metodo che disegna i riferimenti agli assi XYZ
 void Render::drawLetters() {
+    glLineWidth(2.0f);
     glColor3f(0.15f, 0.15f, 0.16f);
     glBegin(GL_LINES);
 
@@ -281,8 +282,8 @@ void Render::drawLetters() {
     glVertex3d(-0.2, 0.0, zMax + 1.2);
     glVertex3d(-0.2, 0.0, zMax + 1.2);
     glVertex3d(0.2, 0.0, zMax + 1.2);
-
     glEnd();
+    glLineWidth(1.0f);
 }
 
 //disegno un mini sistema di riferimento in alto a sinistra
