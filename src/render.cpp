@@ -207,7 +207,7 @@ void Render::drawAxes() {
 void Render::drawGridBox() {
     //quando la funzione ha z>0 disegno il pavimento di colore grigio/trasparente
     if (isAbove && !fromBelow) {
-        glDepthMask(GLFW_FALSE);
+        glDepthMask(GL_FALSE);
         glColor3f(0.95f, 0.95f, 0.96f);
         glBegin(GL_QUADS);
         glVertex3d(xMin, yMin, 0.0);
