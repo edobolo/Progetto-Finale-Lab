@@ -15,9 +15,9 @@
 #include "funzione.h"
 #include "discesa.h"
 
-const int W_PAR = std::string(" maxAggiornamenti: ").length();
+const int W_PAR = std::string(" Max aggiornamenti: ").length();
 const int W_SUP = std::string(" Triangoli generati: ").length();
-const int W_GRA = std::string(" 'W A S D'").length();
+const int W_GRA = std::string(" 'W A S D' ").length();
 
 
 void stampaTitolo(const std::string& titolo, std::size_t larghezza = 70)
@@ -43,7 +43,7 @@ int main(int argc, char* argv[])
 	if (!leggiInput(argc, argv, cfg, errore))
 	{
 		if (errore.empty())
-		{	std::cout << "Uscita richiesta dall'utente.\n";
+		{	std::cout << "\nUscita richiesta dall'utente. Arrivederci!\n";
 			return 0;
 		}
 		
@@ -64,16 +64,17 @@ int main(int argc, char* argv[])
 			      << cfg.dominio.yMin << ", " << cfg.dominio.yMax << "].\n";
 	}
 	
+	//========================== Parametri validi ==========================
 	//stampa dei parametri inseriti una volta validati	 
 	stampaTitolo("Parametri validi");
 	std::cout << std::left
-			  << std::setw(W_PAR) << " Espressione:"       << cfg.espressione << '\n'
-			  << std::setw(W_PAR) << " Punto iniziale:"    << '(' << cfg.puntoIniziale.x << ", " << cfg.puntoIniziale.y << ")\n"
-			  << std::setw(W_PAR) << " Passo:"             << cfg.passo << '\n'
-			  << std::setw(W_PAR) << " Soglia:"            << cfg.soglia << '\n'
-			  << std::setw(W_PAR) << " Max aggiornamenti:" << cfg.maxAggiornamenti << '\n'
-			  << std::setw(W_PAR) << " Dominio x:"         << '[' << cfg.dominio.xMin << ", " << cfg.dominio.xMax << "]\n"
-			  << std::setw(W_PAR) << " Dominio y:"         << '[' << cfg.dominio.yMin << ", " << cfg.dominio.yMax << "]\n";
+			  << std::setw(W_PAR) << " Espressione: "       << cfg.espressione << '\n'
+			  << std::setw(W_PAR) << " Punto iniziale: "    << '(' << cfg.puntoIniziale.x << ", " << cfg.puntoIniziale.y << ")\n"
+			  << std::setw(W_PAR) << " Passo: "             << cfg.passo << '\n'
+			  << std::setw(W_PAR) << " Soglia: "            << cfg.soglia << '\n'
+			  << std::setw(W_PAR) << " Max aggiornamenti: " << cfg.maxAggiornamenti << '\n'
+			  << std::setw(W_PAR) << " Dominio x: "         << '[' << cfg.dominio.xMin << ", " << cfg.dominio.xMax << "]\n"
+			  << std::setw(W_PAR) << " Dominio y: "         << '[' << cfg.dominio.yMin << ", " << cfg.dominio.yMax << "]\n\n";
 
 	//creazione di Funzione f e controllo di validità
 	Funzione f;
@@ -102,6 +103,8 @@ int main(int argc, char* argv[])
 
     try
     {
+    //==================== Riepilogo superficie (Mesh) =====================
+        std::cout << '\n';
         stampaTitolo("Riepilogo superficie (Mesh)");
         Mesh mesh(cfg.dominio, Nx, Ny, func);
 		std::cout << std::left
@@ -111,17 +114,18 @@ int main(int argc, char* argv[])
        
         std::cout << '\n';
         
+    //======================== Interfaccia grafica =========================
         stampaTitolo("Interfaccia grafica");
 		std::cout << "Comandi da usare: \n"
 				  << std::left
-		          << std::setw(W_GRA) << " 'W A S D'" << "--> ruota visuale;\n"
+		          << std::setw(W_GRA) << " 'W A S D' " << "--> ruota visuale;\n"
 		          << std::setw(W_GRA) << " 'I'" << "--> zoom in;\n"
 		          << std::setw(W_GRA) << " 'O'" << "--> zoom out;\n"
 		          << std::setw(W_GRA) << " Frecce" << "--> trasla la vista; \n"
 		          << std::setw(W_GRA) << " 'T'" << "--> mostra/toglie la traiettoria;\n"
 		          << std::setw(W_GRA) << " 'R'" << "--> ripristina la visuale;\n"
-		          << "Chiudi la finestra grafica per terminare il programma\n";
-        std::cout << "Premi Invio per aprire la finestra grafica.\n\n";
+		          << " Chiudi la finestra grafica per terminare il programma\n";
+        std::cout << "\nPremi Invio per aprire la finestra grafica.\n\n";
         std::cin.get();
         
         Render r(mesh, cfg.dominio, ris.traiettoria);
