@@ -136,6 +136,10 @@ void Render::setUpOpenGL(int width, int height) {
     // il frammento più vicino. L'effetto emerge nell'esempio della superficie.
     glEnable(GL_DEPTH_TEST);
 
+    //se due elementi sono alla stessa distanza lascia visibile quella disegnata
+    //per ultima
+    glDepthFunc(GL_LEQUAL);
+
     // Impostiamo il colore usato da glClear per cancellare il fotogramma.
     glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
 }
@@ -212,10 +216,10 @@ void Render::drawGridBox() {
         glDepthMask(GL_FALSE);
         glColor3f(0.95f, 0.95f, 0.96f);
         glBegin(GL_QUADS);
-        glVertex3d(xMin, yMin, 0.0);
-        glVertex3d(xMax, yMin, 0.0);
-        glVertex3d(xMax, yMax, 0.0);
-        glVertex3d(xMin, yMax, 0.0);
+        glVertex3d(xMin, yMin, zGrid);
+        glVertex3d(xMax, yMin, zGrid);
+        glVertex3d(xMax, yMax, zGrid);
+        glVertex3d(xMin, yMax, zGrid);
         glEnd();
         glDepthMask(GL_TRUE);
     }
@@ -244,17 +248,17 @@ void Render::drawGridBox() {
     glColor3f(0.15f, 0.15f, 0.15f);
     glBegin(GL_LINES);
     // Asse X (in basso davanti)
-    glVertex3d(xMin, yMin, 0.0);
-    glVertex3d(xMax, yMin, 0.0);
+    glVertex3d(xMin, yMin, zGrid);
+    glVertex3d(xMax, yMin, zGrid);
     // Asse Y (a destra in basso)
-    glVertex3d(xMax, yMin, 0.0);
-    glVertex3d(xMax, yMax, 0.0);
+    glVertex3d(xMax, yMin, zGrid);
+    glVertex3d(xMax, yMax, zGrid);
     // Asse X (in basso dietro)
-    glVertex3d(xMin, yMax, 0.0);
-    glVertex3d(xMax, yMax, 0.0);
+    glVertex3d(xMin, yMax, zGrid);
+    glVertex3d(xMax, yMax, zGrid);
     // Asse Y (a sinistra in basso)
-    glVertex3d(xMin, yMin, 0.0);
-    glVertex3d(xMin, yMax, 0.0);
+    glVertex3d(xMin, yMin, zGrid);
+    glVertex3d(xMin, yMax, zGrid);
     glEnd();
 }
 
