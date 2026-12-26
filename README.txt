@@ -36,5 +36,5 @@ Note:
   Esc            : chiude la finestra
 
 
--Compila con:
-g++ -std=c++11 -Wall -Wextra -Iinclude -Iextern/include src/main.cpp src/input_cli.cpp src/funzione.cpp src/discesa.cpp src/mesh.cpp src/render.cpp -lglfw -lGL -o test_input
+- Compila con:
+  g++ -std=c++11 -Wall -Wextra -Iinclude -Iextern/include src/main.cpp src/input_cli.cpp src/funzione.cpp src/discesa.cpp src/mesh.cpp src/render.cpp -lglfw -lGL -o test_input
