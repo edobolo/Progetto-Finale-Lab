@@ -9,7 +9,7 @@ Contributo dei componenti del gruppo:
 
 Note:
 - L'input dall'utente può essere dato sia da riga di comando che da stdin perché in punti diversi della traccia
-  si fa riferimento ad entrambe le modalità.
+  si fa riferimento a entrambe le modalità.
   Nel caso si scegliesse stdin viene avviata una modalità interattiva che controlla all'istante (ad eccezione delle
   funzioni matematiche che verranno controllate dopo) i parametri inseriti e nel caso siano non validi viene segnalato
   all'utente e viene chiesto nuovamente di inserire un parametro valido. Si può uscire quando si vuole da questa modalità
