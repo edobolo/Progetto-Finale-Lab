@@ -66,7 +66,7 @@ class Render {
         void drawSurface();
         
         //disegna traiettoria
-        void drawTrajectory(const std::vector<Vertex>& v);
+        void drawTrajectory(const std::vector<Vertex>& tr);
 
         //controlla e aggiorna i valori di angolo, zoom e spostamento
         //quando vengono premuti dei tasti particolari:
