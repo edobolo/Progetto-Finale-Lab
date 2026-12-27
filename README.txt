@@ -43,7 +43,6 @@ Note:
   Esc            : chiude la finestra
 
 - Dipendenze:
-    Inserire l'header exprtk.hpp nella cartella extern/include/
     OpenGL e GLFW devono essere installati sul sistema (già presenti sulla VM del corso)
 
 - Per Compilare:
