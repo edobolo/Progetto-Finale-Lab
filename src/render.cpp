@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
+#include <cmath>
 
 //costruttore che inizializza le variabili del dominio:while
 Render::Render(const Mesh& mesh, Domain d, const std::vector<Vertex>& v1)
@@ -63,9 +64,17 @@ void Render::drawFrame(int width, int height) {
     const double aspect = static_cast<double>(width) / height;
     const double halfWidth = zoom * std::max(1.0, aspect);
     const double halfHeight = zoom * std::max(1.0, 1.0 / aspect);
+
+    const double rx = std::max(std::abs(xMin), std::abs(xMax));
+    const double ry = std::max(std::abs(yMin), std::abs(yMax));
+    const double rz = std::max(std::abs(zMin), std::abs(zMax) + 2.0);
+    //raggio della sfera che contiene tutta la scena + margine
+    const double sceneRadius = std::sqrt(rx * rx + ry * ry + rz * rz);
+    const double clipDepth = std::max(20.0, sceneRadius * 1.5);
+
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    glOrtho(-halfWidth, halfWidth, -halfHeight, halfHeight, -10.0, 10.0);
+    glOrtho(-halfWidth, halfWidth, -halfHeight, halfHeight, -clipDepth, clipDepth);
 
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
@@ -405,13 +414,14 @@ void Render::drawTrajectory(const std::vector<Vertex>& tr) {
     glLineWidth(3.0f);
     glColor3f(0.0f, 0.0f, 0.0f);
     glBegin(GL_LINE_STRIP);
-    for (std::size_t i = 0; i < v.size(); i++) {
+    for (std::size_t i = 0; i < tr.size(); i++) {
         double x = tr[i].x;
         double y = tr[i].y;
         double z = tr[i].z;
 
         //interrompo appena x o y escono dal dominio di visualizzazione
-        if (x < xMin || x > xMax || y < yMin || y > yMax) {
+        if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z) ||
+            x < xMin || x > xMax || y < yMin || y > yMax) {
             if (!isOutside) {
                 std::cout << "Disegno della traiettoria interrotto a causa "
                              "dell'uscita dal dominio di rappresentazione.\n"
@@ -486,18 +496,19 @@ void Render::processInput(double deltaTime) {
     }
     tWasPressed = tIsPressed;
 
+    const double rx = std::max(std::abs(xMin), std::abs(xMax));
+    const double ry = std::max(std::abs(yMin), std::abs(yMax));
+    const double rz = std::max(std::abs(zMin), std::abs(zMax) + 2.0);
+    const double maxZoom = std::max(10.0, std::max({rx, ry, rz}) * 1.5);
+
     // premendo I si fa uno zoom del grafico
     if (glfwGetKey(window, GLFW_KEY_I) == GLFW_PRESS) {
-        if (zoom <= 0.5)
-            return;
-        zoom -= std::abs(step * zoomSpeed);
+        zoom = std::max(0.5, zoom * (1.0 - deltaTime * 1.5));
     }
 
     // premendo O si fa un "dezoom" del grafico
     if (glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS) {
-        if (zoom >= 10.0)
-            return;
-        zoom += std::abs(step * zoomSpeed);
+        zoom = std::min(maxZoom, zoom * (1.0 + deltaTime * 1.5));
     }
 
     //premendo la freccetta sinistra traslo a sinistra
