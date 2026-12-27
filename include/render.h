@@ -41,7 +41,7 @@ class Render {
         bool tWasPressed = false;
         bool isOutside = false;
         const double kDegToRad = 3.14159265358979323846 / 180.0;
-        const std::vector<Vertex>& v {};
+        const std::vector<Vertex>& v;
         GLFWwindow* window = nullptr;
 
         //disegna gli assi e le sue componenti
