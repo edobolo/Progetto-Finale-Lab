@@ -59,7 +59,7 @@ int main(int argc, char* argv[])
 	//creazione di Funzione f e controllo di validità
 	Funzione f;
 	if (!f.impostaEspressione(cfg.espressione))
-	{	std::cerr << "Funzione inserita non valida:\n" << f.ultimoErrore() << '\n';
+	{	std::cerr << "Funzione inserita non valida: " << f.ultimoErrore() << '\n';
 		return 1;
 	}
 	
