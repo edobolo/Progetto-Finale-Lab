@@ -10,10 +10,10 @@ Contributo dei componenti del gruppo:
 Note:
 - L'input dall'utente può essere dato sia da riga di comando che da stdin perché in punti diversi della traccia
   si fa riferimento a entrambe le modalità.
-  Nel caso si scegliesse stdin viene avviata una modalità interattiva che controlla all'istante (ad eccezione delle
-  funzioni matematiche che verranno controllate dopo) i parametri inseriti e nel caso siano non validi segnala
-  all'utente e chiede nuovamente di inserire un parametro valido. Si può uscire da questa modalità in ogni momento
-  con il comando 'q' (che ignora la differenza tra maiuscola e minuscola e ignora spazi superflui).
+  Nel caso si scegliesse stdin viene avviata una modalità interattiva che controlla all'istante i parametri inseriti
+  (ad eccezione dell'espressione matematica, che verrà verificata dopo). Nel caso siano non validi lo segnala
+  all'utente e chiede nuovamente di inserire un parametro. Si può uscire da questa modalità (e terminare così il programma)
+  in ogni momento con il comando 'q' (che ignora la differenza tra maiuscola e minuscola e gli spazi superflui).
 
 - La classe Mesh accetta la funzione da campionare come
   const std::function<double(double, double)>& invece di includere
