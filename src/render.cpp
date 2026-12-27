@@ -192,28 +192,25 @@ void Render::drawAxes() {
     }
 
     //asse Z
-    if (!isAbove) {
-        glVertex3d(0.0, 0.0, zMin);
-        glVertex3d(0.0, 0.0, zMax + 1.0);
-    } else {
-        glVertex3d(0.0, 0.0, 0.0);
-        glVertex3d(0.0, 0.0, zMax + 1.0);
-    }
+    const double zAxisMin = std::min(0.0, zMin);
+    const double zAxisMax = std::max(0.0, zMax);
 
-    glVertex3d(0.0, 0.0, zMax + 1.0);
-    glVertex3d(-0.2, 0.0, zMax + 0.8);
-    glVertex3d(0.0, 0.0, zMax + 1.0);
-    glVertex3d(0.2, 0.0, zMax + 0.8);
+    glVertex3d(0.0, 0.0, zAxisMin);
+    glVertex3d(0.0, 0.0, zAxisMax + 1.0);
+    glVertex3d(0.0, 0.0, zAxisMax + 1.0);
+    glVertex3d(-0.2, 0.0, zAxisMax + 0.8);
+    glVertex3d(0.0, 0.0, zAxisMax + 1.0);
+    glVertex3d(0.2, 0.0, zAxisMax + 0.8);
 
     for (double i = 1.0; i <= zMax; i++) {
         glVertex3d(0.1, 0.0, i);
         glVertex3d(-0.1, 0.0, i);
     }
 
-    for(double i = -1.0; i >= zMin; i -= 1.0) {
+    for (double i = -1.0; i >= zMin; i -= 1.0) {
         glVertex3d(0.1, 0.0, i);
         glVertex3d(-0.1, 0.0, i);
-    } 
+    }
 
     glEnd();
     glLineWidth(1.0f);
