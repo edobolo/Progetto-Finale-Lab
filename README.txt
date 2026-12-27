@@ -43,6 +43,6 @@ Note:
     ./build/progetto_finale
 
     Oppure direttamente con g++:
-    g++ -std=c++11 -Wall -Wextra -Iinclude -Iextern/include src/main.cpp src/input_cli.cpp src/funzione.cpp src/discesa.cpp src/mesh.cpp src/render.cpp -lglfw -lGL -o test_input
+    g++ -std=c++11 -Wall -Wextra -Iinclude -Iextern/include src/main.cpp src/input_cli.cpp src/funzione.cpp src/discesa.cpp src/mesh.cpp src/render.cpp -lglfw -lGL -o progetto_finale
     ./progetto_finale
 

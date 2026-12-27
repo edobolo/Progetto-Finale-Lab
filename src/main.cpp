@@ -59,13 +59,13 @@ int main(int argc, char* argv[])
 	//creazione di Funzione f e controllo di validità
 	Funzione f;
 	if (!f.impostaEspressione(cfg.espressione))
-	{	std::cerr << "Funzione inserita non valida: " << f.ultimoErrore() << '\n';
+	{	std::cerr << "\nFunzione inserita non valida: \n    " << f.ultimoErrore() << '\n';
 		return 1;
 	}
 	
 	//controllo del valore che assume la funzione nel punto iniziale
 	if (!std::isfinite(f.valuta(cfg.puntoIniziale.x, cfg.puntoIniziale.y)))
-    {	std::cerr << "Errore: la funzione è non definita/non finita nel punto iniziale.\n";
+    {	std::cerr << "\nErrore: la funzione è non definita/non finita nel punto iniziale.\n";
 		return 1;
 	}
 	
