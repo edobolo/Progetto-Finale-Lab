@@ -8,13 +8,20 @@ Contributo dei componenti del gruppo:
 - Edoardo Bolognini: mesh.h, mesh.cpp, render.h, render.cpp
 
 Note:
+- L'input dall'utente può essere dato sia da riga di comando che da stdin perché in punti diversi della traccia
+  si fa riferimento ad entrambe le modalità.
+  Nel caso si scegliesse stdin viene avviata una modalità interattiva che controlla all'istante (ad eccezione delle
+  funzioni matematiche che verranno controllate dopo) i parametri inseriti e nel caso siano non validi viene segnalato
+  all'utente e viene chiesto nuovamente di inserire un parametro valido. Si può uscire quando si vuole da questa modalità
+  con il comando 'q' (che ignora la differenza tra maiuscola e minuscola e ignora spazi superflui).
+
 - La classe Mesh accetta la funzione da campionare come
   const std::function<double(double, double)>& invece di includere
   direttamente exprtk.hpp. In questo modo i tempi di compilazione restano
   contenuti e la generazione della mesh rimane indipendente dalla libreria di parsing
 
 - Durante il campionamento del valore z vengono esclusi i vertici con valore
-  non finito (NaN/inf) tramite std::infinite, togliendo ogni triangolo che contiene almeno
+  non finito (NaN/inf) tramite std::isfinite, togliendo ogni triangolo che contiene almeno
   un vertice non valido. Se nessun triangolo risulta valido, zMin e zMax vengono impostati a 0.0
   per mantenere coerente il disegno degli assi. Ci possono essere delle discrepanze con le rappresentazioni
   delle funzioni con radice quadrata rispetto a come dovrebbero essere rappresentate, mostrando bordi seghettati
@@ -35,14 +42,21 @@ Note:
   R              : ripristina la visuale predefinita
   Esc            : chiude la finestra
 
+- Dipendenze:
+    Inserire l'header exprtk.hpp nella cartella extern/include/
+    OpenGL e GLFW devono essere installati sul sistema (già presenti sulla VM del corso)
 
-- Per Compilare ed Eseguire:
+- Per Compilare:
     Con CMake:
     cmake -B build
     cmake --build build
-    ./build/progetto_finale
 
     Oppure direttamente con g++:
-    g++ -std=c++11 -Wall -Wextra -Iinclude -Iextern/include src/main.cpp src/input_cli.cpp src/funzione.cpp src/discesa.cpp src/mesh.cpp src/render.cpp -lglfw -lGL -o progetto_finale
-    ./progetto_finale
+    g++ -std=c++11 -O2 -Wall -Wextra -Iinclude -Iextern/include src/main.cpp src/input_cli.cpp src/funzione.cpp src/discesa.cpp src/mesh.cpp src/render.cpp -lglfw -lGL -o progetto_finale
+   
+- Per Eseguire (sostituire ./build/progetto_finale con ./progetto_finale se compilato con g++):
+    Modalità interattiva (da stdin):
+    ./build/progetto_finale
 
+    Oppure da riga di comando:
+    ./build/progetto_finale "<expr>" <x0> <y0> <passo> <soglia> <maxAggiornamenti> <xMin> <xMax> <yMin> <yMax>
