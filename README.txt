@@ -11,8 +11,8 @@ Note:
 - L'input dall'utente può essere dato sia da riga di comando che da stdin perché in punti diversi della traccia
   si fa riferimento a entrambe le modalità.
   Nel caso si scegliesse stdin viene avviata una modalità interattiva che controlla all'istante (ad eccezione delle
-  funzioni matematiche che verranno controllate dopo) i parametri inseriti e nel caso siano non validi viene segnalato
-  all'utente e viene chiesto nuovamente di inserire un parametro valido. Si può uscire quando si vuole da questa modalità
+  funzioni matematiche che verranno controllate dopo) i parametri inseriti e nel caso siano non validi segnala
+  all'utente e chiede nuovamente di inserire un parametro valido. Si può uscire da questa modalità in ogni momento
   con il comando 'q' (che ignora la differenza tra maiuscola e minuscola e ignora spazi superflui).
 
 - La classe Mesh accetta la funzione da campionare come
@@ -28,6 +28,8 @@ Note:
   che dipendono dai valori di Nx e Ny. Questo perché per queste funzioni viene rappresentata la sola calotta 
   superiore (z >= 0) e i bordi hanno derivata verticale e questo mette in difficoltà la logica del mesh con valori
   Nx e Ny piccoli.
+
+- Per visualizzare l’interfaccia grafica, una volta inseriti i vari parametri e stampati gli output, bisogna premere il tasto ‘Invio’.
 
 - La visualizzazione usa la pipeline fissa OpenGL 2.1 con depth test e proiezione ortogonale. La traiettoria
   della discesa del gradiente viene disegnata con GL_LINE_STRIP e i punti di partenza (verde) e arrivo (giallo) 
