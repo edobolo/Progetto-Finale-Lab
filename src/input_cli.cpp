@@ -192,7 +192,7 @@ namespace
 }	
 
 //legge e valida i parametri da stdin o da riga di comando salvandoli in cfg; restituisce true se sono validi, false altrimenti (aggiornando la stringa errore)
-//se restituisce false e la stringa "errore" è vuota significa che l'utente ha deciso di uscire da stdin
+//se restituisce false e la stringa "errore" è vuota significa che l'utente ha deciso di uscire da stdin con il comando 'q'/'Q'
 bool leggiInput(int argc, char* argv[], Config& cfg, std::string& errore)
 {
 	errore.clear();

@@ -1,3 +1,5 @@
+//Autore: Marco Pastore
+
 #ifndef TIPI_H
 #define TIPI_H
 
