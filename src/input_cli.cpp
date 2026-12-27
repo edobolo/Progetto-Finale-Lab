@@ -340,7 +340,7 @@ void stampaUso(const char* nomeProgramma)
 {
     std::cerr << "Uso:\n"
               << "  " << nomeProgramma << " \"<expr>\" <x0> <y0> <passo> <soglia> <maxAggiornamenti> <xMin> <xMax> <yMin> <yMax>\n"
-			  << "Nota: racchiudi l'espresisone tra virgolette o tra apici singoli.\n"
+			  << "(Nota: racchiudi l'espresisone tra virgolette o tra apici singoli.)\n"
               << "  	oppure\n"
               << "  " << nomeProgramma << "  (legge i 10 parametri uno per riga da stdin)\n";
 }
