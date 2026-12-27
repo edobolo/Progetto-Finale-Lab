@@ -395,8 +395,8 @@ void Render::drawSurface() {
 }
 
 //disegno il percorso che il descent gradient eseguito
-void Render::drawTrajectory(const std::vector<Vertex>& v) {
-    if (v.empty()) return;
+void Render::drawTrajectory(const std::vector<Vertex>& tr) {
+    if (tr.empty()) return;
 
     const double zOffset = 0.03;
     int lastDrawn = -1;
@@ -406,9 +406,9 @@ void Render::drawTrajectory(const std::vector<Vertex>& v) {
     glColor3f(0.0f, 0.0f, 0.0f);
     glBegin(GL_LINE_STRIP);
     for (std::size_t i = 0; i < v.size(); i++) {
-        double x = v[i].x;
-        double y = v[i].y;
-        double z = v[i].z;
+        double x = tr[i].x;
+        double y = tr[i].y;
+        double z = tr[i].z;
 
         //interrompo appena x o y escono dal dominio di visualizzazione
         if (x < xMin || x > xMax || y < yMin || y > yMax) {
@@ -433,9 +433,9 @@ void Render::drawTrajectory(const std::vector<Vertex>& v) {
         glEnable(GL_POINT_SMOOTH);
         glBegin(GL_POINTS);
         glColor3f(0.0f, 1.0f, 0.0f);
-        glVertex3d(v[0].x, v[0].y, v[0].z + zOffset);
+        glVertex3d(tr[0].x, tr[0].y, tr[0].z + zOffset);
         glColor3f(1.0f, 1.0f, 0.0f);
-        glVertex3d(v[lastDrawn].x, v[lastDrawn].y, v[lastDrawn].z + zOffset);
+        glVertex3d(tr[lastDrawn].x, tr[lastDrawn].y, tr[lastDrawn].z + zOffset);
         glEnd();
         glDisable(GL_POINT_SMOOTH);
     }
@@ -472,7 +472,7 @@ void Render::processInput(double deltaTime) {
     if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS) {
         angleX = -55.0;
         angleZ = -20.0;
-        zoom = 4.5;
+        zoom = 4.0;
         panX = 0.0;
         panY = 0.0;
         showTrajectory = true;
