@@ -53,6 +53,12 @@ Comandi da usare:
  'Esc'     --> termina il programma;
                (in alternativa clicca la 'X' della finestra grafica).
 
+Legenda grafico:
+ Verde     --> punto di partenza;
+ Giallo    --> punto di arrivo;
+ Nero      --> traiettoria della discesa;
+ Rosso->Blu--> quota superficie (dal minimo al massimo).
+
 Premi Invio per aprire la finestra grafica.
 
 
