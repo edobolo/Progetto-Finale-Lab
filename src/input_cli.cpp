@@ -54,13 +54,13 @@ namespace
             val = std::stod(pulito, &pos);
         }
         catch (const std::invalid_argument&)
-            {   errore = "Errore: il parametro '" + nome + "' non è un numero!";
-                return false;
-            }
+        {   errore = "Errore: il parametro '" + nome + "' non è un numero!";
+            return false;
+        }
         catch (const std::out_of_range&)
-            {   errore = "Errore: il parametro '" + nome + "' è un numero fuori dall'intervallo rappresentabile!";
-                return false;
-            }
+        {   errore = "Errore: il parametro '" + nome + "' è un numero fuori dall'intervallo rappresentabile!";
+            return false;
+        }
 			
 		if (pos != pulito.size())
         {   errore = "Errore: il parametro '" + nome + "' usa caratteri non validi (ricorda che il separatore decimale è il punto)!";
