@@ -47,6 +47,7 @@ Comandi da usare:
  'O'       --> zoom out;
  Frecce    --> trasla la vista;
  'T'       --> mostra/nasconde la traiettoria;
+ 'Z'       --> attiva/disattiva la scala automatica dell'asse Z;
  'R'       --> ripristina la visuale;
  'Esc'     --> termina il programma;
                (in alternativa clicca la 'X' della finestra grafica).
