@@ -1,0 +1,54 @@
+Modalitá interattiva (inserisci 'q' per uscire).
+Inserisci l'espressione: x*exp(-(x^2 + y^2))
+x0: -0.2
+y0: 1.0
+passo (> 0): 0.4
+soglia (> 0): 1e-6
+maxAggiornamenti (> 0): 150 
+xMin del dominio: -2.5
+xMax del dominio (> xMin): 2.5
+yMin del dominio: -2.5
+yMax del dominio (> yMin): 2.5
+
+========================== Parametri validi ==========================
+ Espressione:       x*exp(-(x^2 + y^2))
+ Punto iniziale:    (-0.2, 1)
+ Passo:             0.4
+ Soglia:            1e-06
+ Max aggiornamenti: 150
+ Dominio x:         [-2.5, 2.5]
+ Dominio y:         [-2.5, 2.5]
+
+
+======================= Discesa del gradiente ========================
+     k              x              y           f(p_k)       ||grad_f||
+----------------------------------------------------------------------
+     0           -0.2              1       -0.0706909         0.354584
+    10      -0.706843      0.0668112        -0.426972        0.0570548
+    20      -0.707107     0.00100366        -0.428882      0.000860901
+    30      -0.707107    1.50156e-05        -0.428882      1.28798e-05
+----------------------------------------------------------------------
+Stato finale (p_E):
+    37      -0.707107    7.92522e-07        -0.428882      6.79795e-07
+----------------------------------------------------------------------
+Terminato: la norma del gradiente è inferiore alla soglia T = 1e-06.
+
+
+==================== Riepilogo superficie (Mesh) =====================
+ Triangoli generati: 20000
+ zMin reale:         -0.428838
+ zMax reale:         0.428838
+
+
+======================== Interfaccia grafica =========================
+Comandi da usare: 
+ 'W A S D' --> ruota visuale;
+ 'I'       --> zoom in;
+ 'O'       --> zoom out;
+ Frecce    --> trasla la vista;
+ 'T'       --> mostra/nasconde la traiettoria;
+ 'R'       --> ripristina la visuale;
+ 'Esc'     --> termina il programma;
+               (in alternativa clicca la 'X' della finestra grafica).
+
+Premi Invio per aprire la finestra grafica.
