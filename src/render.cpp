@@ -283,6 +283,7 @@ void Render::drawLetters() {
     glVertex3d(-0.2, yMax + 0.4, 0.2);
 
     // disegna la Z
+    const double zAxisMax = std::max(0.0, zMax);
     glVertex3d(-0.2, 0.0, zMax + 1.6);
     glVertex3d(0.2, 0.0, zMax + 1.6);
     glVertex3d(0.2, 0.0, zMax + 1.6);
