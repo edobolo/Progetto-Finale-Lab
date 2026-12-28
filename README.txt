@@ -61,3 +61,14 @@ Note:
 
     Oppure da riga di comando:
     ./build/progetto_finale "<expr>" <x0> <y0> <passo> <soglia> <maxAggiornamenti> <xMin> <xMax> <yMin> <yMax>
+
+- File di esempio inclusi in esempi/:
+  (contengono i 10 parametri in ordine e una riga vuota per confermare 'Invio'. Per utilizzare questi file, si esegue l'eseguibile seguito dal simbolo '<' per
+   reindirizzare lo standard input e dal nome del file della funzione che si vuole testare. Esempio: ./build/progetto_finale < paraboloide.txt)
+  paraboloide.txt    : x^2 + y^2                          (minimo globale in (0, 0))
+  sella.txt          : x^2 - y^2                          (punto di sella e uscita dal dominio)
+  periodica.txt      : sin(x) + cos(y)                    (minimi multipli)
+  himmelblau.txt     : (x^2 + y - 11)^2 + (x + y^2 - 7)^2 (più minimi locali, quota elevata)
+  picco_buca.txt     : x * exp(-(x^2 + y^2))              (escursione ridotta su z)
+  tutta_negativa.txt : -exp(-(x^2 + y^2)) - 2             (superficie interamente con z < 0)
+  costante.txt       : 2                                  (funzione costante, arresto immediato)
