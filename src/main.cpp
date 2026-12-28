@@ -134,6 +134,12 @@ int main(int argc, char* argv[])
 		          << std::setw(W_GRA) << " 'R'"        << "--> ripristina la visuale;\n"
 				  << std::setw(W_GRA) << " 'Esc'"      << "--> termina il programma;\n"
 		          << std::setw(W_GRA) << " "           << "    (in alternativa clicca la 'X' della finestra grafica).\n";
+		std::cout << "\nLegenda grafico:\n"
+                  << std::left
+                  << std::setw(W_GRA) << " Verde"      << "--> punto di partenza;\n"
+                  << std::setw(W_GRA) << " Giallo"     << "--> punto di arrivo;\n"
+                  << std::setw(W_GRA) << " Nero"       << "--> traiettoria della discesa;\n"
+                  << std::setw(W_GRA) << " Rosso->Blu" << "--> quota superficie (dal minimo al massimo).\n";		  
         std::cout << "\nPremi Invio per aprire la finestra grafica.\n\n";
         std::cin.get();
         
