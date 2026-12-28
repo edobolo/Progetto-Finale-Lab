@@ -1,0 +1,59 @@
+Modalitá interattiva (inserisci 'q' per uscire).
+Inserisci l'espressione: x^2 - y^2
+x0: 2
+y0: 0.2
+passo (> 0): 0.1
+soglia (> 0): 1e-6
+maxAggiornamenti (> 0): 50
+xMin del dominio: -3
+xMax del dominio (> xMin): 3
+yMin del dominio: -3
+yMax del dominio (> yMin): 3
+
+========================== Parametri validi ==========================
+ Espressione:       x^2 - y^2
+ Punto iniziale:    (2, 0.2)
+ Passo:             0.1
+ Soglia:            1e-06
+ Max aggiornamenti: 50
+ Dominio x:         [-3, 3]
+ Dominio y:         [-3, 3]
+
+
+======================= Discesa del gradiente ========================
+     k              x              y           f(p_k)       ||grad_f||
+----------------------------------------------------------------------
+     0              2            0.2             3.96          4.01995
+    10       0.214748        1.23835         -1.48739          2.51366
+    20      0.0230584        7.66752         -58.7903          15.3351
+    30     0.00247588        47.4753          -2253.9          94.9505
+    40    0.000265869        293.954         -86409.1          587.909
+----------------------------------------------------------------------
+Stato finale (p_E):
+    50    2.64896e-05        1820.09     -3.31272e+06          3640.18
+----------------------------------------------------------------------
+Terminato: è stato raggiunto il numero massimo di aggiornamenti N = 50.
+
+
+==================== Riepilogo superficie (Mesh) =====================
+ Triangoli generati: 20000
+ zMin reale:         -9
+ zMax reale:         9
+
+
+======================== Interfaccia grafica =========================
+Comandi da usare: 
+ 'W A S D' --> ruota visuale;
+ 'I'       --> zoom in;
+ 'O'       --> zoom out;
+ Frecce    --> trasla la vista;
+ 'T'       --> mostra/nasconde la traiettoria;
+ 'R'       --> ripristina la visuale;
+ 'Esc'     --> termina il programma;
+               (in alternativa clicca la 'X' della finestra grafica).
+
+Premi Invio per aprire la finestra grafica.
+
+
+Disegno della traiettoria interrotto a causa dell'uscita dal dominio di rappresentazione.
+Punto: (0.0703687, 3.0814, -9.4901)
