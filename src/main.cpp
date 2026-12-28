@@ -130,7 +130,7 @@ int main(int argc, char* argv[])
 		          << std::setw(W_GRA) << " 'O'"        << "--> zoom out;\n"
 		          << std::setw(W_GRA) << " Frecce"     << "--> trasla la vista;\n"
 		          << std::setw(W_GRA) << " 'T'"        << "--> mostra/nasconde la traiettoria;\n"
-                  << std::setw(W_GRA) << " 'Z'" << "--> attiva/disattiva la scala automatica dell'asse Z;\n"
+                  << std::setw(W_GRA) << " 'Z'"        << "--> attiva/disattiva la scala automatica dell'asse Z;\n"
 		          << std::setw(W_GRA) << " 'R'"        << "--> ripristina la visuale;\n"
 				  << std::setw(W_GRA) << " 'Esc'"      << "--> termina il programma;\n"
 		          << std::setw(W_GRA) << " "           << "    (in alternativa clicca la 'X' della finestra grafica).\n";
