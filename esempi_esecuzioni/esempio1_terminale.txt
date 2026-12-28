@@ -1,0 +1,55 @@
+./build/progetto_finale
+Modalità interattiva (inserisci 'q' per uscire).
+Inserisci l'espressione: x^2 + y^2
+x0: 1.7
+y0: -1.45
+passo (> 0): 0.18
+soglia (> 0): 0.01
+maxAggiornamenti (> 0): 50
+xMin del dominio: -2
+xMax del dominio (> xMin): 2
+yMin del dominio: -2
+yMax del dominio (> yMin): 2
+
+========================== Parametri validi ==========================
+ Espressione:       x^2 + y^2
+ Punto iniziale:    (1.7, -1.45)
+ Passo:             0.18
+ Soglia:            0.01
+ Max aggiornamenti: 50
+ Dominio x:         [-2, 2]
+ Dominio y:         [-2, 2]
+
+
+======================= Discesa del gradiente ========================
+     k              x              y           f(p_k)       ||grad_f||
+----------------------------------------------------------------------
+     0            1.7          -1.45           4.9925          4.46878
+    10      0.0195997     -0.0167174      0.000663617        0.0515215
+----------------------------------------------------------------------
+Stato finale (p_E):
+    14     0.00328828    -0.00280471      1.86792e-05       0.00864388
+----------------------------------------------------------------------
+Terminato: la norma del gradiente è inferiore alla soglia T = 0.01.
+
+
+==================== Riepilogo superficie (Mesh) =====================
+ Triangoli generati: 20000
+ zMin reale:         0
+ zMax reale:         8
+
+
+======================== Interfaccia grafica =========================
+Comandi da usare: 
+ 'W A S D' --> ruota visuale;
+ 'I'       --> zoom in;
+ 'O'       --> zoom out;
+ Frecce    --> trasla la vista;
+ 'T'       --> mostra/nasconde la traiettoria;
+ 'R'       --> ripristina la visuale;
+ 'Esc'     --> termina il programma;
+               (in alternativa clicca la 'X' della finestra grafica).
+
+Premi Invio per aprire la finestra grafica.
+
+
