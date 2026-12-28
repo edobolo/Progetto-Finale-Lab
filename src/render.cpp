@@ -18,13 +18,18 @@ Render::Render(const Mesh &mesh, Domain d, const std::vector<Vertex> &v1)
       zMin{mesh.getRealzMin()}, zMax{mesh.getRealzMax()},
       isAbove{mesh.getRealzMin() >= 0.0}, v{v1} {
 
+    //estensione massima sul piano XY e lo span verticale dell'asse Z
     const double xySpan = std::max(xMax - xMin, yMax - yMin);
     const double zAxisSpan = std::max(0.0, zMax) - std::min(0.0, zMin);
 
+    //calcolo il fattore che riporta l'altezza dell'asse Z alla scala di XY
+    //escludo le funzioni costanti per evitare divisioni per 0
     if (xySpan > 0.0 && (zMax - zMin) > 1e-12) {
         autoZScale = xySpan / zAxisSpan;
     }
 
+    //per funzioni alte distribuisco le tacchette di Z mettendone circa 10
+    //su tutto l'asse
     if (zAxisSpan > 15.0 && std::isfinite(zAxisSpan)) {
         zTickStep = std::ceil(zAxisSpan / 10.0);
     }
@@ -46,23 +51,29 @@ void Render::run() {
             break;
         }
 
+        //dimensioni effettive del framebuffer
         int width = 0;
         int height = 0;
         glfwGetFramebufferSize(window, &width, &height);
 
+        //se la finestra è minimizzata evita divisioni per 0
+        //e non calcola niente
         if (width <= 0 || height <= 0) {
             glfwWaitEventsTimeout(0.1);
             continue;
         }
 
+        //aggiorna la camera e i vari toggle in base ai tasti premuti
         processInput(deltaTime);
         // disegno il frame
         drawFrame(width, height);
 
+        //scambia i buffer
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
 
+    //rilascia le risorse della finestra e termina GLFW
     glfwDestroyWindow(window);
     glfwTerminate();
 }
@@ -73,45 +84,53 @@ void Render::drawFrame(int width, int height) {
     glViewport(0, 0, width, height);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    //mantiene le proporzioni corrette del grafico al variare delle dimensioni
+    //della finestra, adattando le semilunghezze al valore dello zoom 
     const double aspect = static_cast<double>(width) / height;
     const double halfWidth = zoom * std::max(1.0, aspect);
     const double halfHeight = zoom * std::max(1.0, 1.0 / aspect);
 
+    //estremi dell'asse Z scalati quando premo tasto Z per scalare
+    //le funzioni particolarmente alte
     const double zDrawMin = std::min(0.0, zMin * zScale);
     const double zDrawMax = std::max(0.0, zMax * zScale);
     const double rx = std::max(std::abs(xMin), std::abs(xMax));
     const double ry = std::max(std::abs(yMin), std::abs(yMax));
     const double rz = std::max(std::abs(zDrawMin), std::abs(zDrawMax) + 2.0);
 
-    // raggio della sfera che contiene tutta la scena + margine
+    //raggio della sfera che contiene tutta la scena con margine di sicurezza
+    //così che funzioni alte non vengano tagliate
     const double sceneRadius = std::sqrt(rx * rx + ry * ry + rz * rz);
     const double clipDepth = std::max(20.0, sceneRadius * 1.5);
 
+    //imposta la proiezione ortogonale simmetrica rispetto all'origine
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     glOrtho(-halfWidth, halfWidth, -halfHeight, halfHeight, -clipDepth,
             clipDepth);
 
+    //applica la traslazione sul piano dello schermo e rotazioni della camera
+    //attorno gli assi X e Z
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     glTranslated(panX, panY, 0.0);
     glRotated(angleX, 1.0, 0.0, 0.0);
     glRotated(angleZ, 0.0, 0.0, 1.0);
 
-    // aggiorno fromBelow
+    //aggiorno fromBelow determinato dall'angolo di rotazione dell'angolo X
     fromBelow = std::cos(angleX * kDegToRad) < 0.0;
 
-    // disegna griglia a z = 0
+    //disegna griglia a z = 0
     drawGridBox();
 
-    // disegno il grafico della funzione f(x,y)
+    //disegno il grafico della funzione f(x,y)
     drawSurface();
-    // disegna il percorso della discesa del gradiente
+    //disegna il percorso della discesa del gradiente
     if (showTrajectory) {
         drawTrajectory(v);
     }
 
-    // richiamo le funzioni che disegnano le varie componenti
+    //richiamo le funzioni che disegnano le varie componenti
     drawAxes();
     drawLetters();
     drawRefAxes(width, height);
@@ -170,12 +189,12 @@ void Render::setUpOpenGL(int width, int height) {
 }
 
 void Render::drawAxes() {
-    // disegno assi e tacchette di unità di misura assieme
-    // anche alle frecce che indicano il verso positivo
+    //disegno assi e tacchette di unità di misura assieme
+    //anche alle frecce che indicano il verso positivo
     glLineWidth(2.5f);
     glColor3f(0.15f, 0.15f, 0.16f);
     glBegin(GL_LINES);
-    // asse X
+    //asse X
     glVertex3d(xMin - 0.2, 0.0, 0.0);
     glVertex3d(xMax + 0.2, 0.0, 0.0);
     glVertex3d(xMax + 0.2, 0.0, 0.0);
@@ -183,6 +202,7 @@ void Render::drawAxes() {
     glVertex3d(xMax + 0.2, 0.0, 0.0);
     glVertex3d(xMax, 0.0, -0.2);
 
+    //tacchette unitarie lungo l'asse x
     for (double i = 1; i < xMax; i++) {
         glVertex3d(i, 0.1, 0.0);
         glVertex3d(i, -0.1, 0.0);
@@ -191,7 +211,7 @@ void Render::drawAxes() {
         glVertex3d(-i, -0.1, 0.0);
     }
 
-    // asse Y
+    //asse Y
     glVertex3d(0.0, yMin - 0.2, 0.0);
     glVertex3d(0.0, yMax + 0.2, 0.0);
     glVertex3d(0.0, yMax + 0.2, 0.0);
@@ -199,6 +219,7 @@ void Render::drawAxes() {
     glVertex3d(0.0, yMax + 0.2, 0.0);
     glVertex3d(0.0, yMax, -0.2);
 
+    //tacchette unitarie lungo l'asse y
     for (double i = 1; i < yMax; i++) {
         glVertex3d(0.1, i, 0.0);
         glVertex3d(-0.1, i, 0.0);
@@ -207,7 +228,7 @@ void Render::drawAxes() {
         glVertex3d(-0.1, -i, 0.0);
     }
 
-    //asse Z
+    //asse Z calcolato sulle altezze z scalate
     const double zDrawMin = std::min(0.0, zMin * zScale);
     const double zDrawMax = std::max(0.0, zMax * zScale);
 
@@ -218,11 +239,12 @@ void Render::drawAxes() {
     glVertex3d(0.0, 0.0, zDrawMax + 1.0);
     glVertex3d(0.2, 0.0, zDrawMax + 0.8);
 
+    //tacchette positive di Z 
     for (double i = zTickStep; i <= zMax; i += zTickStep) {
         glVertex3d(0.1, 0.0, i * zScale);
         glVertex3d(-0.1, 0.0, i * zScale);
     }
-
+    //tacchette negative di Z
     for (double i = -zTickStep; i >= zMin; i -= zTickStep) {
         glVertex3d(0.1, 0.0, i * zScale);
         glVertex3d(-0.1, 0.0, i * zScale);
@@ -235,7 +257,8 @@ void Render::drawAxes() {
 void Render::drawGridBox() {
     const double zFloor = -0.005;
     const double zGrid = -0.002;
-    // pavimento grigio
+    //pavimento grigio mostrato solo se la superficie sta sopra z = 0
+    //ed è vista dall'alto
     if (isAbove && !fromBelow) {
         glDepthMask(GL_FALSE);
         glColor3f(0.95f, 0.95f, 0.96f);
@@ -248,6 +271,7 @@ void Render::drawGridBox() {
         glDepthMask(GL_TRUE);
     }
 
+    //linee interne della griglia con passo XYstep
     glLineWidth(1.0f);
     glColor3f(0.78f, 0.78f, 0.80f);
     glBegin(GL_LINES);
@@ -265,7 +289,8 @@ void Render::drawGridBox() {
     }
     glEnd();
 
-    // bordi esterni a z = -0.002
+    //contorno esterno del dominio [xMin, xMax] x [yMin, yMax]
+    //bordi esterni a z = -0.002
     glLineWidth(1.5f);
     glColor3f(0.15f, 0.15f, 0.15f);
     glBegin(GL_LINES);
@@ -300,7 +325,7 @@ void Render::drawLetters() {
     glVertex3d(0.0, yMax + 0.4, 0.0);
     glVertex3d(-0.2, yMax + 0.4, 0.2);
 
-    // disegna la Z
+    // disegna la Z sopra l'estremo sclato dell'asse Z
     const double zDrawMax = std::max(0.0, zMax * zScale);
     glVertex3d(-0.2, 0.0, zDrawMax + 1.6);
     glVertex3d(0.2, 0.0, zDrawMax + 1.6);
@@ -319,10 +344,10 @@ void Render::drawRefAxes(int width, int height) {
     if (size <= 0 || height < size + margin)
         return;
 
-    // in alto a sinistra
+    //imposta una sub-viewport in alto a sinistra
     glViewport(margin, height - size - margin, size, size);
 
-    // salvo la proieizione principale per riusarla dopo
+    //salvo la proieizione principale per riusarla dopo
     glMatrixMode(GL_PROJECTION);
     glPushMatrix();
     glLoadIdentity();
@@ -334,12 +359,12 @@ void Render::drawRefAxes(int width, int height) {
     glRotated(angleX, 1.0, 0.0, 0.0);
     glRotated(angleZ, 0.0, 0.0, 1.0);
 
-    // disegno gli assi sopra tutto
+    //disegno gli assi sopra tutto
     glDisable(GL_DEPTH_TEST);
     glLineWidth(2.5f);
 
     glBegin(GL_LINES);
-    // asse X (rosso)
+    //asse X (rosso)
     glColor3f(1.0f, 0.0f, 0.0f);
     glVertex3d(0.0, 0.0, 0.0);
     glVertex3d(1.0, 0.0, 0.0);
@@ -348,7 +373,7 @@ void Render::drawRefAxes(int width, int height) {
     glVertex3d(1.0, 0.0, 0.0);
     glVertex3d(0.82, -0.12, 0.0);
 
-    // asse Y (verde)
+    //asse Y (verde)
     glColor3f(0.0f, 0.75f, 0.0f);
     glVertex3d(0.0, 0.0, 0.0);
     glVertex3d(0.0, 1.0, 0.0);
@@ -357,7 +382,7 @@ void Render::drawRefAxes(int width, int height) {
     glVertex3d(0.0, 1.0, 0.0);
     glVertex3d(-0.12, 0.82, 0.0);
 
-    // asse Z (blu)
+    //asse Z (blu)
     glColor3f(0.0f, 0.2f, 1.0f);
     glVertex3d(0.0, 0.0, 0.0);
     glVertex3d(0.0, 0.0, 1.0);
@@ -367,7 +392,7 @@ void Render::drawRefAxes(int width, int height) {
     glVertex3d(-0.12, 0.0, 0.82);
     glEnd();
 
-    // rimonto le componenti principali a come erano prima
+    //rimonto le componenti principali a come erano prima
     glLineWidth(1.0f);
     glEnable(GL_DEPTH_TEST);
 
@@ -378,6 +403,8 @@ void Render::drawRefAxes(int width, int height) {
     glViewport(0, 0, width, height);
 }
 
+//disegna la superficie triangolata usando una scala cromatica dal rosso (zMin)
+//al blu (zMax)
 void Render::drawSurface() {
     const std::vector<Triangle> &t = mesh.getTriangles();
     if (t.empty())
@@ -425,7 +452,7 @@ void Render::drawSurface() {
     glEnd();
 }
 
-// disegno il percorso che il descent gradient eseguito
+//disegno il percorso che il descent gradient eseguito
 void Render::drawTrajectory(const std::vector<Vertex> &tr) {
     if (tr.empty())
         return;
@@ -433,7 +460,7 @@ void Render::drawTrajectory(const std::vector<Vertex> &tr) {
     const double zOffset = 0.03;
     int lastDrawn = -1;
 
-    // disegno il percorso con l'unione dei punti
+    //disegno il percorso con l'unione dei punti
     glLineWidth(3.0f);
     glColor3f(0.0f, 0.0f, 0.0f);
     glBegin(GL_LINE_STRIP);
@@ -442,7 +469,7 @@ void Render::drawTrajectory(const std::vector<Vertex> &tr) {
         double y = tr[i].y;
         double z = tr[i].z;
 
-        // interrompo appena x o y escono dal dominio di visualizzazione
+        //interrompo appena x, y o z escono dal dominio di visualizzazione o risultano non finite (NaN/inf)
         if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z) ||
             x < xMin || x > xMax || y < yMin || y > yMax) {
             if (!isOutside) {
@@ -455,6 +482,7 @@ void Render::drawTrajectory(const std::vector<Vertex> &tr) {
             break;
         }
 
+        //scalo solo la quota z e non l'offset
         glVertex3d(x, y, z * zScale + zOffset);
         lastDrawn = static_cast<int>(i);
     }
@@ -523,6 +551,7 @@ void Render::processInput(double deltaTime) {
     }
     tWasPressed = tIsPressed;
 
+    //zoom massimo adattivo rispetto all'ingombro corrente della scena
     const double rx = std::max(std::abs(xMin), std::abs(xMax));
     const double ry = std::max(std::abs(yMin), std::abs(yMax));
     const double rz = std::max(std::abs(zMin * zScale), std::abs(zMax * zScale) + 2.0);

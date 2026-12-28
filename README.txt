@@ -36,12 +36,21 @@ Note:
   con GL_POINTS. Se un punto esce dal dominio di visualizzazione [xMin, xMax] x [yMin, yMax], il disegno della linea
   viene interrotto all'ultimo punto visibile e viene stampato un avviso a terminale (una sola volta).
 
+- Il colore della funzione va dal rosso, punti con valore z basso, al blu, punti con valore z alto. Mentre per i punti di inizio e fine
+  discesa del gradiente il punto verde indica l'inizio x0 e y0, mentre il punto giallo il punto di fine raggiunto dalla discesa del gradiente 
+
+- Per agevolare la lettura delle funzioni con escursione verticale molto diversa rispetto al dominio XY (come Himmelblau o funzioni molto piatte),
+  il tasto 'Z' attiva o disattiva la scala automatica dell'asse Z. All'avvio del programma usa sempre la scala reale 1:1; attivando la scala, la sola coordinata
+  Z visualizzata (superficie, traiettoria, asse ed etichetta) viene moltiplicata per un fattore che riporta l'estensione dell'asse Z alla scala del
+  piano XY, stampando il fattore applicato a terminale. Per le funzioni costanti il fattore rimane invariato (1:1).
+
 - Controlli della finestra grafica:
   W / A / S / D  : rotazione attorno agli assi X e Z
   Frecce         : spostamento (pan) lungo X e Y
   I / O          : Zoom In / Zoom Out
   T              : mostra / nasconde la traiettoria
-  R              : ripristina la visuale predefinita
+  Z              : attiva / disattiva la scala automatica dell'asse Z (1:1 / proporzionata a XY)
+  R              : ripristina la visuale predefinita e la scala 1:1
   Esc            : chiude la finestra
 
 - Dipendenze:
@@ -67,11 +76,11 @@ Note:
   Per utilizzare questi file, si lancia il programma seguito dal simbolo '<' per reindirizzare lo standard input e dal percorso 
   del file della funzione che si vuole testare. Esempio: ./build/progetto_finale < esempi/paraboloide.txt)
   
-  paraboloide.txt         : x^2 + y^2                          (minimo globale in (0, 0))
-  sella.txt               : x^2 - y^2                          (punto di sella e uscita dal dominio)
-  periodica.txt           : sin(x) + cos(y)                    (minimi multipli)
-  himmelblau.txt          : (x^2 + y - 11)^2 + (x + y^2 - 7)^2 (più minimi locali, quota elevata)
-  picco_buca.txt          : x * exp(-(x^2 + y^2))              (escursione ridotta su z)
-  tutta_negativa.txt      : -exp(-(x^2 + y^2)) - 2             (superficie interamente con z < 0)
-  logaritmica_radiale.txt : log(1 + x^2 + y^2)                 (crescita logaritmica radiale, unico minimo in (0, 0))
-  costante.txt            : 2                                  (funzione costante, arresto immediato) 
+  paraboloide.txt         : x^2 + y^2                           (minimo globale in (0, 0))
+  sella.txt               : x^2 - y^2                           (punto di sella e uscita dal dominio)
+  periodica.txt           : sin(x) + cos(y)                     (minimi multipli)
+  himmelblau.txt          : (x^2 + y - 11)^2 + (x + y^2 - 7)^2  (più minimi locali, quota elevata)
+  picco_buca.txt          : x * exp(-(x^2 + y^2))               (escursione ridotta su z)
+  tutta_negativa.txt      : -exp(-(x^2 + y^2)) - 2              (superficie interamente con z < 0)
+  logaritmica_radiale.txt : log(1 + x^2 + y^2)                  (crescita logaritmica radiale, unico minimo in (0, 0))
+  costante.txt            : 2                                    (funzione costante, arresto immediato) 

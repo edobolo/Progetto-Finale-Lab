@@ -81,6 +81,7 @@ class Render {
         //O: per fare Zoom Out
         //R: per ripristinare alla visuale predefinita
         //T: per togliere/aggiungere la traiettoria
+        //Z: scala l'asse z di un fattore zScale
         void processInput(double deltaTime);
 };
 
