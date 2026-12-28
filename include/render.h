@@ -25,6 +25,9 @@ class Render {
         double zMin;
         double zMax;
         double XYstep = 1.0;
+        double zScale = 1.0;
+        double autoZScale = 1.0;
+        double zTickStep = 1.0;
         double angleX = -55.0;
         double angleZ= -20.0;
         double rotationSpeed = 60.0;
@@ -38,6 +41,8 @@ class Render {
         bool isAbove = true;
         bool fromBelow = false;
         bool showTrajectory = true;
+        bool scaleZ = false;
+        bool zWasPressed = false;
         bool tWasPressed = false;
         bool isOutside = false;
         const double kDegToRad = 3.14159265358979323846 / 180.0;

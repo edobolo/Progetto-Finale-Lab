@@ -7,53 +7,65 @@
 #include <GL/gl.h>
 #include <GLFW/glfw3.h>
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
-#include <cmath>
 
-//costruttore che inizializza le variabili del dominio:while
-Render::Render(const Mesh& mesh, Domain d, const std::vector<Vertex>& v1)
+// costruttore che inizializza le variabili del dominio:while
+Render::Render(const Mesh &mesh, Domain d, const std::vector<Vertex> &v1)
     : mesh{mesh}, xMin{d.xMin}, xMax{d.xMax}, yMin{d.yMin}, yMax{d.yMax},
-    zMin{mesh.getRealzMin()}, zMax{mesh.getRealzMax()},
-    isAbove{mesh.getRealzMin() >= 0.0}, v{v1} {}
+      zMin{mesh.getRealzMin()}, zMax{mesh.getRealzMax()},
+      isAbove{mesh.getRealzMin() >= 0.0}, v{v1} {
 
-    // metodo che contiene il loop che disegna la finestra
-    void Render::run() {
-        setUpOpenGL(width, height);
-        double lastTime = glfwGetTime();
+    const double xySpan = std::max(xMax - xMin, yMax - yMin);
+    const double zAxisSpan = std::max(0.0, zMax) - std::min(0.0, zMin);
 
-        //ciclo che tiene in vita la finestra finchè non viene chiusa
-        while (!glfwWindowShouldClose(window)) {
-            //calcolo la differenza di tempo passato tra un frame e l'altro
-            const double currentTime = glfwGetTime();
-            const double deltaTime = currentTime - lastTime;
-            lastTime = currentTime;
+    if (xySpan > 0.0 && (zMax - zMin) > 1e-12) {
+        autoZScale = xySpan / zAxisSpan;
+    }
 
-            if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-                break;
-            }
+    if (zAxisSpan > 15.0 && std::isfinite(zAxisSpan)) {
+        zTickStep = std::ceil(zAxisSpan / 10.0);
+    }
+}
 
-            int width = 0;
-            int height = 0;
-            glfwGetFramebufferSize(window, &width, &height);
+// metodo che contiene il loop che disegna la finestra
+void Render::run() {
+    setUpOpenGL(width, height);
+    double lastTime = glfwGetTime();
 
-            if (width <= 0 || height <= 0) {
-                glfwWaitEventsTimeout(0.1);
-                continue;
-            }
+    // ciclo che tiene in vita la finestra finchè non viene chiusa
+    while (!glfwWindowShouldClose(window)) {
+        // calcolo la differenza di tempo passato tra un frame e l'altro
+        const double currentTime = glfwGetTime();
+        const double deltaTime = currentTime - lastTime;
+        lastTime = currentTime;
 
-            processInput(deltaTime);
-            //disegno il frame
-            drawFrame(width, height);
-
-            glfwSwapBuffers(window);
-            glfwPollEvents();
+        if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
+            break;
         }
 
-        glfwDestroyWindow(window);
-        glfwTerminate();
+        int width = 0;
+        int height = 0;
+        glfwGetFramebufferSize(window, &width, &height);
+
+        if (width <= 0 || height <= 0) {
+            glfwWaitEventsTimeout(0.1);
+            continue;
+        }
+
+        processInput(deltaTime);
+        // disegno il frame
+        drawFrame(width, height);
+
+        glfwSwapBuffers(window);
+        glfwPollEvents();
     }
+
+    glfwDestroyWindow(window);
+    glfwTerminate();
+}
 
 // metodo che disegna il frame che poi verrà generato nel while dentro run()
 void Render::drawFrame(int width, int height) {
@@ -65,16 +77,20 @@ void Render::drawFrame(int width, int height) {
     const double halfWidth = zoom * std::max(1.0, aspect);
     const double halfHeight = zoom * std::max(1.0, 1.0 / aspect);
 
+    const double zDrawMin = std::min(0.0, zMin * zScale);
+    const double zDrawMax = std::max(0.0, zMax * zScale);
     const double rx = std::max(std::abs(xMin), std::abs(xMax));
     const double ry = std::max(std::abs(yMin), std::abs(yMax));
-    const double rz = std::max(std::abs(zMin), std::abs(zMax) + 2.0);
-    //raggio della sfera che contiene tutta la scena + margine
+    const double rz = std::max(std::abs(zDrawMin), std::abs(zDrawMax) + 2.0);
+
+    // raggio della sfera che contiene tutta la scena + margine
     const double sceneRadius = std::sqrt(rx * rx + ry * ry + rz * rz);
     const double clipDepth = std::max(20.0, sceneRadius * 1.5);
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    glOrtho(-halfWidth, halfWidth, -halfHeight, halfHeight, -clipDepth, clipDepth);
+    glOrtho(-halfWidth, halfWidth, -halfHeight, halfHeight, -clipDepth,
+            clipDepth);
 
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
@@ -82,20 +98,20 @@ void Render::drawFrame(int width, int height) {
     glRotated(angleX, 1.0, 0.0, 0.0);
     glRotated(angleZ, 0.0, 0.0, 1.0);
 
-    //aggiorno fromBelow
+    // aggiorno fromBelow
     fromBelow = std::cos(angleX * kDegToRad) < 0.0;
 
-    //disegna griglia a z = 0
+    // disegna griglia a z = 0
     drawGridBox();
 
-    //disegno il grafico della funzione f(x,y)
+    // disegno il grafico della funzione f(x,y)
     drawSurface();
-    //disegna il percorso della discesa del gradiente
-    if(showTrajectory) {
+    // disegna il percorso della discesa del gradiente
+    if (showTrajectory) {
         drawTrajectory(v);
     }
 
-    //richiamo le funzioni che disegnano le varie componenti
+    // richiamo le funzioni che disegnano le varie componenti
     drawAxes();
     drawLetters();
     drawRefAxes(width, height);
@@ -106,8 +122,8 @@ void Render::setUpOpenGL(int width, int height) {
     // Chiediamo a GLFW di stampare una diagnosi se qualcosa va storto.
     // La lambda viene chiamata da GLFW quando si verifica un errore.
     glfwSetErrorCallback([](int, const char *message) {
-            std::cerr << "GLFW: " << message << '\n';
-            });
+        std::cerr << "GLFW: " << message << '\n';
+    });
 
     // Inizializziamo GLFW una volta sola, prima di creare qualunque finestra.
     if (glfwInit() == GLFW_FALSE) {
@@ -128,7 +144,7 @@ void Render::setUpOpenGL(int width, int height) {
     // I due nullptr indicano modalità finestra e nessuna condivisione.
     // Se la creazione fallisce, liberiamo le risorse riservate da glfwInit.
     window = glfwCreateWindow(width, height, "Elaboratore grafico", nullptr,
-            nullptr);
+                              nullptr);
     if (!window) {
         glfwTerminate();
         throw std::runtime_error("Impossibile creare la finestra GLFW");
@@ -145,8 +161,8 @@ void Render::setUpOpenGL(int width, int height) {
     // il frammento più vicino. L'effetto emerge nell'esempio della superficie.
     glEnable(GL_DEPTH_TEST);
 
-    //se due elementi sono alla stessa distanza lascia visibile quella disegnata
-    //per ultima
+    // se due elementi sono alla stessa distanza lascia visibile quella
+    // disegnata per ultima
     glDepthFunc(GL_LEQUAL);
 
     // Impostiamo il colore usato da glClear per cancellare il fotogramma.
@@ -154,12 +170,12 @@ void Render::setUpOpenGL(int width, int height) {
 }
 
 void Render::drawAxes() {
-    // disegno assi e tacchette di unità di misura assieme 
+    // disegno assi e tacchette di unità di misura assieme
     // anche alle frecce che indicano il verso positivo
     glLineWidth(2.5f);
     glColor3f(0.15f, 0.15f, 0.16f);
     glBegin(GL_LINES);
-    //asse X
+    // asse X
     glVertex3d(xMin - 0.2, 0.0, 0.0);
     glVertex3d(xMax + 0.2, 0.0, 0.0);
     glVertex3d(xMax + 0.2, 0.0, 0.0);
@@ -175,7 +191,7 @@ void Render::drawAxes() {
         glVertex3d(-i, -0.1, 0.0);
     }
 
-    //asse Y
+    // asse Y
     glVertex3d(0.0, yMin - 0.2, 0.0);
     glVertex3d(0.0, yMax + 0.2, 0.0);
     glVertex3d(0.0, yMax + 0.2, 0.0);
@@ -192,24 +208,24 @@ void Render::drawAxes() {
     }
 
     //asse Z
-    const double zAxisMin = std::min(0.0, zMin);
-    const double zAxisMax = std::max(0.0, zMax);
+    const double zDrawMin = std::min(0.0, zMin * zScale);
+    const double zDrawMax = std::max(0.0, zMax * zScale);
 
-    glVertex3d(0.0, 0.0, zAxisMin);
-    glVertex3d(0.0, 0.0, zAxisMax + 1.0);
-    glVertex3d(0.0, 0.0, zAxisMax + 1.0);
-    glVertex3d(-0.2, 0.0, zAxisMax + 0.8);
-    glVertex3d(0.0, 0.0, zAxisMax + 1.0);
-    glVertex3d(0.2, 0.0, zAxisMax + 0.8);
+    glVertex3d(0.0, 0.0, zDrawMin);
+    glVertex3d(0.0, 0.0, zDrawMax + 1.0);
+    glVertex3d(0.0, 0.0, zDrawMax + 1.0);
+    glVertex3d(-0.2, 0.0, zDrawMax + 0.8);
+    glVertex3d(0.0, 0.0, zDrawMax + 1.0);
+    glVertex3d(0.2, 0.0, zDrawMax + 0.8);
 
-    for (double i = 1.0; i <= zMax; i++) {
-        glVertex3d(0.1, 0.0, i);
-        glVertex3d(-0.1, 0.0, i);
+    for (double i = zTickStep; i <= zMax; i += zTickStep) {
+        glVertex3d(0.1, 0.0, i * zScale);
+        glVertex3d(-0.1, 0.0, i * zScale);
     }
 
-    for (double i = -1.0; i >= zMin; i -= 1.0) {
-        glVertex3d(0.1, 0.0, i);
-        glVertex3d(-0.1, 0.0, i);
+    for (double i = -zTickStep; i >= zMin; i -= zTickStep) {
+        glVertex3d(0.1, 0.0, i * zScale);
+        glVertex3d(-0.1, 0.0, i * zScale);
     }
 
     glEnd();
@@ -218,8 +234,8 @@ void Render::drawAxes() {
 
 void Render::drawGridBox() {
     const double zFloor = -0.005;
-    const double zGrid  = -0.002;
-    //pavimento grigio
+    const double zGrid = -0.002;
+    // pavimento grigio
     if (isAbove && !fromBelow) {
         glDepthMask(GL_FALSE);
         glColor3f(0.95f, 0.95f, 0.96f);
@@ -236,18 +252,20 @@ void Render::drawGridBox() {
     glColor3f(0.78f, 0.78f, 0.80f);
     glBegin(GL_LINES);
     for (double x = xMin; x <= xMax + 1e-9; x += XYstep) {
-        if (x <= 1e-9 && x >= -1e-9) continue;
+        if (x <= 1e-9 && x >= -1e-9)
+            continue;
         glVertex3d(x, yMin, zGrid);
         glVertex3d(x, yMax, zGrid);
     }
     for (double y = yMin; y <= yMax + 1e-9; y += XYstep) {
-        if (y <= 1e-9 && y >= -1e-9) continue;
+        if (y <= 1e-9 && y >= -1e-9)
+            continue;
         glVertex3d(xMin, y, zGrid);
         glVertex3d(xMax, y, zGrid);
     }
     glEnd();
 
-    //bordi esterni a z = -0.002
+    // bordi esterni a z = -0.002
     glLineWidth(1.5f);
     glColor3f(0.15f, 0.15f, 0.15f);
     glBegin(GL_LINES);
@@ -283,27 +301,28 @@ void Render::drawLetters() {
     glVertex3d(-0.2, yMax + 0.4, 0.2);
 
     // disegna la Z
-    const double zAxisMax = std::max(0.0, zMax);
-    glVertex3d(-0.2, 0.0, zAxisMax + 1.6);
-    glVertex3d(0.2, 0.0, zAxisMax + 1.6);
-    glVertex3d(0.2, 0.0, zAxisMax + 1.6);
-    glVertex3d(-0.2, 0.0, zAxisMax + 1.2);
-    glVertex3d(-0.2, 0.0, zAxisMax + 1.2);
-    glVertex3d(0.2, 0.0, zAxisMax + 1.2);
+    const double zDrawMax = std::max(0.0, zMax * zScale);
+    glVertex3d(-0.2, 0.0, zDrawMax + 1.6);
+    glVertex3d(0.2, 0.0, zDrawMax + 1.6);
+    glVertex3d(0.2, 0.0, zDrawMax + 1.6);
+    glVertex3d(-0.2, 0.0, zDrawMax + 1.2);
+    glVertex3d(-0.2, 0.0, zDrawMax + 1.2);
+    glVertex3d(0.2, 0.0, zDrawMax + 1.2);
     glEnd();
     glLineWidth(1.0f);
 }
 
-//disegno un mini sistema di riferimento in alto a sinistra
+// disegno un mini sistema di riferimento in alto a sinistra
 void Render::drawRefAxes(int width, int height) {
     const int margin = 10;
     const int size = std::min(110, std::min(width, height) / 4);
-    if(size <= 0 || height < size + margin) return;
+    if (size <= 0 || height < size + margin)
+        return;
 
-    //in alto a sinistra
+    // in alto a sinistra
     glViewport(margin, height - size - margin, size, size);
 
-    //salvo la proieizione principale per riusarla dopo
+    // salvo la proieizione principale per riusarla dopo
     glMatrixMode(GL_PROJECTION);
     glPushMatrix();
     glLoadIdentity();
@@ -315,12 +334,12 @@ void Render::drawRefAxes(int width, int height) {
     glRotated(angleX, 1.0, 0.0, 0.0);
     glRotated(angleZ, 0.0, 0.0, 1.0);
 
-    //disegno gli assi sopra tutto
+    // disegno gli assi sopra tutto
     glDisable(GL_DEPTH_TEST);
     glLineWidth(2.5f);
 
     glBegin(GL_LINES);
-    //asse X (rosso)
+    // asse X (rosso)
     glColor3f(1.0f, 0.0f, 0.0f);
     glVertex3d(0.0, 0.0, 0.0);
     glVertex3d(1.0, 0.0, 0.0);
@@ -329,7 +348,7 @@ void Render::drawRefAxes(int width, int height) {
     glVertex3d(1.0, 0.0, 0.0);
     glVertex3d(0.82, -0.12, 0.0);
 
-    //asse Y (verde)
+    // asse Y (verde)
     glColor3f(0.0f, 0.75f, 0.0f);
     glVertex3d(0.0, 0.0, 0.0);
     glVertex3d(0.0, 1.0, 0.0);
@@ -338,7 +357,7 @@ void Render::drawRefAxes(int width, int height) {
     glVertex3d(0.0, 1.0, 0.0);
     glVertex3d(-0.12, 0.82, 0.0);
 
-    //asse Z (blu)
+    // asse Z (blu)
     glColor3f(0.0f, 0.2f, 1.0f);
     glVertex3d(0.0, 0.0, 0.0);
     glVertex3d(0.0, 0.0, 1.0);
@@ -348,7 +367,7 @@ void Render::drawRefAxes(int width, int height) {
     glVertex3d(-0.12, 0.0, 0.82);
     glEnd();
 
-    //rimonto le componenti principali a come erano prima
+    // rimonto le componenti principali a come erano prima
     glLineWidth(1.0f);
     glEnable(GL_DEPTH_TEST);
 
@@ -360,56 +379,61 @@ void Render::drawRefAxes(int width, int height) {
 }
 
 void Render::drawSurface() {
-    const std::vector<Triangle>& t = mesh.getTriangles();
-    if(t.empty()) return;
+    const std::vector<Triangle> &t = mesh.getTriangles();
+    if (t.empty())
+        return;
 
     const double range = zMax - zMin;
     const bool isConstant = range <= 1e-12;
 
     glBegin(GL_TRIANGLES);
-    for(std::size_t i = 0; i < t.size(); i++) {
-        //salvo i valori z dei vertici del triangolo
+    for (std::size_t i = 0; i < t.size(); i++) {
+        // salvo i valori z dei vertici del triangolo
         double z1 = t[i].a.z;
         double z2 = t[i].b.z;
         double z3 = t[i].c.z;
 
-        //prima di fare la normalizzazione controllo se la funzione
-        //è costante, altrimenti zMax - zMin darebbe 0.0
-        if(isConstant) {
-            //disegno tutto con lo stesso colore
+        // prima di fare la normalizzazione controllo se la funzione
+        // è costante, altrimenti zMax - zMin darebbe 0.0
+        if (isConstant) {
+            // disegno tutto con lo stesso colore
             glColor3f(0.5f, 0.5f, 0.5f);
-            glVertex3d(t[i].a.x, t[i].a.y, z1);
-            glVertex3d(t[i].b.x, t[i].b.y, z2);
-            glVertex3d(t[i].c.x, t[i].c.y, z3);
+            glVertex3d(t[i].a.x, t[i].a.y, z1*zScale);
+            glVertex3d(t[i].b.x, t[i].b.y, z2*zScale);
+            glVertex3d(t[i].c.x, t[i].c.y, z3*zScale);
 
         } else {
-            //converto in float e tengo il valore nell'intervallo [0,1]
-            //così che più un triangolo della funzione si trova vicino alla quota
-            //minima, più il colore tenderà ad essere rosso, e viceversa tenderà 
-            //ad essere blu
-            float color1 = static_cast<float>(std::max(0.0, std::min(1.0, (z1 - zMin) / range)));
-            float color2 = static_cast<float>(std::max(0.0, std::min(1.0, (z2 - zMin) / range))); 
-            float color3 = static_cast<float>(std::max(0.0, std::min(1.0, (z3 - zMin) / range)));
+            // converto in float e tengo il valore nell'intervallo [0,1]
+            // così che più un triangolo della funzione si trova vicino alla
+            // quota minima, più il colore tenderà ad essere rosso, e viceversa
+            // tenderà ad essere blu
+            float color1 = static_cast<float>(
+                std::max(0.0, std::min(1.0, (z1 - zMin) / range)));
+            float color2 = static_cast<float>(
+                std::max(0.0, std::min(1.0, (z2 - zMin) / range)));
+            float color3 = static_cast<float>(
+                std::max(0.0, std::min(1.0, (z3 - zMin) / range)));
 
             glColor3f(1.0f - color1, 0.0f, color1);
-            glVertex3d(t[i].a.x, t[i].a.y, z1);
+            glVertex3d(t[i].a.x, t[i].a.y, z1*zScale);
             glColor3f(1.0f - color2, 0.0f, color2);
-            glVertex3d(t[i].b.x, t[i].b.y, z2);
+            glVertex3d(t[i].b.x, t[i].b.y, z2*zScale);
             glColor3f(1.0f - color3, 0.0f, color3);
-            glVertex3d(t[i].c.x, t[i].c.y, z3);
+            glVertex3d(t[i].c.x, t[i].c.y, z3*zScale);
         }
     }
     glEnd();
 }
 
-//disegno il percorso che il descent gradient eseguito
-void Render::drawTrajectory(const std::vector<Vertex>& tr) {
-    if (tr.empty()) return;
+// disegno il percorso che il descent gradient eseguito
+void Render::drawTrajectory(const std::vector<Vertex> &tr) {
+    if (tr.empty())
+        return;
 
     const double zOffset = 0.03;
     int lastDrawn = -1;
 
-    //disegno il percorso con l'unione dei punti
+    // disegno il percorso con l'unione dei punti
     glLineWidth(3.0f);
     glColor3f(0.0f, 0.0f, 0.0f);
     glBegin(GL_LINE_STRIP);
@@ -418,33 +442,34 @@ void Render::drawTrajectory(const std::vector<Vertex>& tr) {
         double y = tr[i].y;
         double z = tr[i].z;
 
-        //interrompo appena x o y escono dal dominio di visualizzazione
+        // interrompo appena x o y escono dal dominio di visualizzazione
         if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z) ||
             x < xMin || x > xMax || y < yMin || y > yMax) {
             if (!isOutside) {
                 std::cout << "Disegno della traiettoria interrotto a causa "
                              "dell'uscita dal dominio di rappresentazione.\n"
-                             "Punto: (" << x << ", " << y << ", " << z << ")\n";
+                             "Punto: ("
+                          << x << ", " << y << ", " << z << ")\n";
                 isOutside = true;
             }
             break;
         }
 
-        glVertex3d(x, y, z + zOffset);
+        glVertex3d(x, y, z * zScale + zOffset);
         lastDrawn = static_cast<int>(i);
     }
     glEnd();
 
-    //disegno partenza (verde) e ultimo punto visibile (giallo)
-    //solo se almeno un punto rientra nel dominio
+    // disegno partenza (verde) e ultimo punto visibile (giallo)
+    // solo se almeno un punto rientra nel dominio
     if (lastDrawn >= 0) {
         glPointSize(20.0f);
         glEnable(GL_POINT_SMOOTH);
         glBegin(GL_POINTS);
         glColor3f(0.0f, 1.0f, 0.0f);
-        glVertex3d(tr[0].x, tr[0].y, tr[0].z + zOffset);
+        glVertex3d(tr[0].x, tr[0].y, tr[0].z * zScale + zOffset);
         glColor3f(1.0f, 1.0f, 0.0f);
-        glVertex3d(tr[lastDrawn].x, tr[lastDrawn].y, tr[lastDrawn].z + zOffset);
+        glVertex3d(tr[lastDrawn].x, tr[lastDrawn].y, tr[lastDrawn].z * zScale + zOffset);
         glEnd();
         glDisable(GL_POINT_SMOOTH);
     }
@@ -486,18 +511,21 @@ void Render::processInput(double deltaTime) {
         panY = 0.0;
         showTrajectory = true;
         tWasPressed = false;
+        scaleZ = false;
+        zScale = 1.0;
+        zWasPressed = false;
     }
 
     // premendo T aggiungi/togli la traiettoria
     const bool tIsPressed = glfwGetKey(window, GLFW_KEY_T) == GLFW_PRESS;
-    if(tIsPressed && !tWasPressed) {
+    if (tIsPressed && !tWasPressed) {
         showTrajectory = !showTrajectory;
     }
     tWasPressed = tIsPressed;
 
     const double rx = std::max(std::abs(xMin), std::abs(xMax));
     const double ry = std::max(std::abs(yMin), std::abs(yMax));
-    const double rz = std::max(std::abs(zMin), std::abs(zMax) + 2.0);
+    const double rz = std::max(std::abs(zMin * zScale), std::abs(zMax * zScale) + 2.0);
     const double maxZoom = std::max(10.0, std::max({rx, ry, rz}) * 1.5);
 
     // premendo I si fa uno zoom del grafico
@@ -510,23 +538,36 @@ void Render::processInput(double deltaTime) {
         zoom = std::min(maxZoom, zoom * (1.0 + deltaTime * 1.5));
     }
 
-    //premendo la freccetta sinistra traslo a sinistra
+    // premendo la freccetta sinistra traslo a sinistra
     if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
         panX += deltaTime * panSpeed * (zoom / 4.5);
     }
 
-    //premendo la freccetta destra traslo a destra
+    // premendo la freccetta destra traslo a destra
     if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
         panX -= deltaTime * panSpeed * (zoom / 4.5);
     }
 
-    //premendo la freccetta su traslo in su
+    // premendo la freccetta su traslo in su
     if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
         panY -= deltaTime * panSpeed * (zoom / 4.5);
     }
 
-    //premendo la freccetta giu traslo in giu
+    // premendo la freccetta giu traslo in giu
     if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
         panY += deltaTime * panSpeed * (zoom / 4.5);
     }
+
+    const bool zIsPressed = glfwGetKey(window, GLFW_KEY_Z) == GLFW_PRESS;
+    if (zIsPressed && !zWasPressed) {
+        scaleZ = !scaleZ;
+        zScale = scaleZ ? autoZScale : 1.0;
+        if (scaleZ) {
+            std::cout << "Scala asse Z attivata (fattore: " << zScale << ");"
+                      << "\n";
+        } else {
+            std::cout << "Scala z disattivata (fattore: 1:1)" << "\n";
+        }
+    }
+    zWasPressed = zIsPressed;
 }
