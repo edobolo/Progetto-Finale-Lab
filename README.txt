@@ -75,6 +75,8 @@ Note:
   (contengono i 10 parametri in ordine e una riga vuota per confermare 'Invio')
   Per utilizzare questi file, si lancia il programma seguito dal simbolo '<' per reindirizzare lo standard input e dal percorso 
   del file della funzione che si vuole testare. Esempio: ./build/progetto_finale < esempi/paraboloide.txt)
+  N.B.: se si modificano o creano nuovi file, inserire solo parametri validi (e la riga vuota finale per aprire la grafica):
+  in caso di errore, la modalità interattiva legge le righe successive del file come nuovi tentativi, disallineando gli input.
   
   paraboloide.txt         : x^2 + y^2                           (minimo globale in (0, 0))
   sella.txt               : x^2 - y^2                           (punto di sella e uscita dal dominio)
